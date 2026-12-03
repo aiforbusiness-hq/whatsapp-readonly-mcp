@@ -40,7 +40,7 @@ const REQUEST_TIMEOUT_MS = 20000;
 const timeoutFor = (op) => (op === "download_media" ? 50000 : REQUEST_TIMEOUT_MS);
 const RETRY_MS = 3000;
 const SINGLE_CHECK_MS = 5000;
-const OPS = new Set(["status", "list_chats", "get_messages", "search_messages", "list_awaiting_reply", "get_media", "download_media", "save_draft", "list_drafts"]);
+const OPS = new Set(["status", "list_chats", "get_messages", "search_messages", "list_awaiting_reply", "get_media", "download_media", "save_draft", "list_drafts", "reply_jobs", "set_chat_project"]);
 // writes / outside effects: never repeated automatically after the hub changed
 const WRITE_OPS = new Set(["save_draft", "download_media"]);
 const MAX_PREAUTH = 8;            // connections that have not proved themselves yet
@@ -57,6 +57,7 @@ export class Bridge {
     this.nextId = 1;
     this.newCode();
     this.waiters = [];
+    this.seenJobs = new Map();   // live watch: chat id -> last message time already handed to this AI app
     this.role = "none";          // "leader" | "follower" | "none"
     this.link = null;            // follower: connection to the leader
     this.linkPending = new Map();

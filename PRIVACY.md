@@ -16,7 +16,9 @@ AI for Business Chat Assistant ("the extension") is a Chrome extension with a sm
 
 Everything stays on your computer:
 
-- In Chrome's storage for the extension: reply drafts, the AI activity log, the list of downloaded files, "No reply needed" marks, settings, a temporary chat-list cache (in memory only), and the pairing key.
+- In Chrome's storage for the extension: reply drafts, the AI activity log, the list of downloaded files, "No reply needed" marks, settings (including the project name your AI gave a chat, if any), a temporary chat-list cache (in memory only), and the pairing key.
+- Notifications about who is waiting for a reply are shown by Chrome on this computer only. You can turn them off in the dashboard under **AI replies**.
+- The "Start in Claude" button opens your Claude app with a short instruction (and the project name, if any). It contains no chat content; your AI reads the chats itself through the local plugin, as with any other question.
 - In the folder `~/.whatsapp-readonly-mcp` on your computer: the pairing key and small connection files used by the local plugin.
 - Files you ask the AI to download are saved in your Downloads folder, under "AI for Business Chat Assistant".
 

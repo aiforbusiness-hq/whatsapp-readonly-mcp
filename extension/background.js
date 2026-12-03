@@ -8,6 +8,7 @@
 // - Never writes chat content to the console or disk; only exception: when the AI calls download_media over MCP, that one file is saved to the Downloads folder (media.js), and media_log records the file name, check result and a redrawn small thumbnail (dashboard "Files downloaded by AI").
 //   This command is wired only to paired MCP requests; the popup / dashboard / web pages cannot call it
 import "./i18n.js"; // tr(): Chinese / English
+import "./projects.js"; // AIProjects: projects, reply jobs, one-click prompt (AI replies, mode A)
 import { runRead, openChat, findWhatsAppTab, focusOrOpenWhatsApp } from "./wa.js";
 import { downloadMedia, getMediaLog, clearMediaLog, showFile, vetMedia } from "./media.js";
 import { addDraft, listDrafts, updateDraft, removeDraft, clearDrafts, reconcile, purgeOld } from "./drafts.js";
@@ -114,12 +115,16 @@ function tryConnect(port) {
           else if (READ_OPS.has(msg.op)) result = await skipIgnored(msg.op, msg.params || {}, await readForAI(msg.op, msg.params || {}));
           else if (msg.op === "download_media") result = await downloadMedia(msg.params || {});
           else if (DRAFT_OPS.has(msg.op)) result = await draftOp(msg.op, msg.params || {});
+          else if (msg.op === "reply_jobs") result = await replyJobs(msg.params || {});
+          else if (msg.op === "set_chat_project") result = await setChatProject(msg.params || {});
           else result = { ok: false, code: "OP_NOT_ALLOWED", reason: tr("插件只做只读读取和存草稿，不接受这个指令", "The extension only reads and saves drafts; it does not accept this command") };
         } catch (e) {
           // Always reply, even on error, so the AI never waits forever
           result = { ok: false, code: "EXTENSION_ERROR", reason: tr("插件出错：", "Extension error: ") + String(e?.message || e) };
         }
         send(ws, { type: "response", id: msg.id, result });
+        // Live watch checks every few seconds: log only the ones that found someone (or failed)
+        if (msg.op === "reply_jobs" && msg.params?.quiet && result?.ok && !(result.groups || []).some((g) => g.jobs.length)) break;
         // Local activity log (no message content)
         logRequest({
           time: new Date(t0).toISOString(), ms: Date.now() - t0, port,
@@ -218,6 +223,94 @@ async function draftOp(op, p) {
   }
   return { ok: false, code: "BAD_OP", reason: tr("未知的草稿指令", "Unknown draft command") };
 }
+
+// ---------- AI replies: reply jobs, grouped by each chat's project label (default: none) ----------
+// Read-only: people waiting for a reply (minus "No reply needed"), minus chats that already have a fresh draft.
+// The AI then reads each chat and saves drafts; nothing is ever sent. Labels are set by the AI (set_chat_project).
+async function waitingJobs(only, opts = {}) {
+  const s = await AIProjects.load();
+  const w = await readFast("list_awaiting_reply", { include_groups: true, include_ignored: false, limit: 200 });
+  if (!w?.ok) return { s, w };
+  const drafts = await listDrafts({ limit: 2000 });
+  return { s, w, drafts, ...AIProjects.computeJobs(s, w.chats, drafts, only, opts) };
+}
+async function replyJobs(p) {
+  const opts = {
+    includeGroups: p.include_groups !== false,
+    maxAgeMs: Number(p.max_age_hours) > 0 ? Math.min(Number(p.max_age_hours), 24 * 90) * 3600000 : 0
+  };
+  const { w, groups, labels, left, drafts } = await waitingJobs(p.project ? String(p.project) : null, opts);
+  // The person wrote again after an unsent draft: hand the AI that draft, so the new one covers everything (it replaces the old one)
+  const prev = (id) => {
+    const d = (drafts || []).filter((x) => x.chat_id === id && (x.status === "pending" || x.status === "inserted" || x.status === "copied") && !x.actual_reply)
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+    return d ? { previous_draft: { text: String(d.text || "").slice(0, 600), status: d.status, created_at: d.created_at } } : {};
+  };
+  if (!w?.ok) return w;
+  const limit = Math.max(1, Math.min(Number(p.limit) || 20, 50));
+  const total = groups.reduce((t, g) => t + g.jobs.length, 0);
+  return {
+    ok: true,
+    groups: groups.map((g) => ({
+      project: g.label || null,
+      waiting_without_draft: g.jobs.length,
+      already_drafted: g.drafted,
+      jobs: g.jobs.slice(0, limit).map((j) => ({ chat_id: j.id, name: j.name, is_group: j.is_group, waiting_hours: j.waiting_hours, last_message_at: j.last || j.since, their_last_message: j.their_last_message, ...prev(j.id) }))
+    })),
+    projects_in_use: labels,
+    left_out: left, // skipped chats, groups without a project (when include_groups is false), older than max_age_hours
+    ...(w.ignored_by_user ? { marked_no_reply_needed: w.ignored_by_user } : {}),
+    next_step: total
+      ? "For each job: read the chat with get_messages (chat_id), write the reply, and save it with save_draft. Nothing is sent. Then tell the user which chats got a draft, with each open_link, and which need facts from them."
+      : "Nobody is waiting without a draft" + (p.project ? " in this project" : "") + ". Tell the user."
+  };
+}
+// The AI puts a chat under a project (a short label; "none" clears it). Writes only the extension's own settings.
+async function setChatProject(p) {
+  const r = await runRead("resolve_chat", { chat: p.chat });
+  if (!r.ok) return r;
+  const s = await AIProjects.setLabel(r.chat.id, p.project);
+  return { ok: true, chat: { id: r.chat.id, name: r.chat.name }, project: AIProjects.labelOf(s, r.chat.id) || null };
+}
+
+// Chrome notification when someone new is waiting (checked with the 30-second alarm, from the index only; no chat is opened).
+// Click: opens the dashboard's "AI replies" view, where one click starts the AI. Notification text stays on this computer.
+async function checkWaiting() {
+  if (!(await getMeta())) return;
+  const s = await AIProjects.load();
+  // notify only about people (not group chatter without a project) who wrote in the last day
+  const r = await waitingJobs(null, { includeGroups: false, maxAgeMs: 24 * 3600000 });
+  if (!r.w?.ok) return;
+  const { seen_waiting: seen } = await chrome.storage.session.get("seen_waiting");
+  const next = {};
+  const fresh = [];
+  for (const g of r.groups) {
+    const list = [];
+    for (const j of g.jobs) { next[j.id] = j.last || j.since; if (seen && seen[j.id] !== next[j.id]) list.push(j); }
+    if (list.length) fresh.push({ g, list });
+  }
+  await chrome.storage.session.set({ seen_waiting: next });
+  if (!seen || !s.notify) return; // first look after Chrome starts: remember, don't announce old ones
+  for (const { g, list } of fresh) {
+    const names = list.slice(0, 3).map((j) => j.name).join(", ") + (list.length > 3 ? tr(` 等 ${list.length} 人`, ` +${list.length - 3}`) : "");
+    const where = g.label ? " · " + g.label : "";
+    try {
+      await chrome.notifications.create("aiw:" + (g.label || "none").toLowerCase(), {
+        type: "basic", iconUrl: "icons/icon128.png", priority: 0,
+        title: tr(`${g.jobs.length} 人在等回复${where}`, `${g.jobs.length} waiting for a reply${where}`),
+        message: tr(`新的：${names}`, `New: ${names}`),
+        contextMessage: tr("点一下，让 AI 起草回复（不会发送）", "Click to have your AI draft replies (nothing is sent)")
+      });
+    } catch (_) {}
+  }
+}
+try {
+  chrome.notifications.onClicked.addListener((id) => {
+    if (!id.startsWith("aiw:")) return;
+    chrome.notifications.clear(id);
+    openDashboardInWhatsApp("replies").catch(() => {});
+  });
+} catch (_) {}
 
 // Preview card in the WhatsApp page: asks "does the open chat have a draft?"
 async function draftsForActive(tabId) {
@@ -364,7 +457,7 @@ async function attachToOpenWhatsAppTabs() {
   try { tabs = (await chrome.tabs.query({ url: "https://web.whatsapp.com/*" })).filter((t) => !t.incognito); } catch (_) {}
   for (const t of tabs) {
     if (t.discarded || t.status === "unloaded") continue;
-    try { await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ["i18n.js", "content.js", "dashboard.js", "sidebar.js"] }); } catch (_) {}
+    try { await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ["i18n.js", "content.js", "projects.js", "dashboard.js", "sidebar.js"] }); } catch (_) {}
     try { await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ["indexer.js"], world: "MAIN" }); } catch (_) {}
   }
 }
@@ -392,7 +485,7 @@ async function dataSummary() {
     media: { count: n(L.media_log), bytes: await bytes("local", ["media_log"]) },
     index: { count: idx.filter((k) => k.startsWith("c:")).length, bytes: await bytes("session", idx) },
     ignored: { count: n(L.ignored_waiting), bytes: await bytes("local", ["ignored_waiting"]) },
-    settings: { count: ["ui_lang", "auto_ignore_days"].filter((k) => k in L).length, bytes: await bytes("local", ["ui_lang", "auto_ignore_days", "open_dash_at"]) },
+    settings: { count: ["ui_lang", "auto_ignore_days", "chat_projects"].filter((k) => k in L).length, bytes: await bytes("local", ["ui_lang", "auto_ignore_days", "open_dash_at", "open_dash_view", "chat_projects"]) },
     pairing: { paired: !!L.secret, bytes: await bytes("local", ["secret", "lastPorts"]) }
   };
 }
@@ -403,7 +496,7 @@ async function clearData(kinds) {
   if (want.has("activity")) await clearActivity();
   if (want.has("media")) await clearMediaLog();
   if (want.has("ignored")) await chrome.storage.local.remove("ignored_waiting");
-  if (want.has("settings")) await chrome.storage.local.remove(["ui_lang", "auto_ignore_days", "open_dash_at"]);
+  if (want.has("settings")) await chrome.storage.local.remove(["ui_lang", "auto_ignore_days", "open_dash_at", "open_dash_view", "chat_projects"]);
   if (want.has("index")) {
     const S = await chrome.storage.session.get(null).catch(() => ({}));
     const keys = Object.keys(S).filter((k) => k.startsWith("c:") || k === "wa_meta");
@@ -501,7 +594,7 @@ setInterval(() => {
 
 // After the background script sleeps, an alarm wakes it every 30 seconds to look for local programs
 chrome.alarms.create("reconnect", { periodInMinutes: 0.5 });
-chrome.alarms.onAlarm.addListener((a) => { if (a.name === "reconnect") probe(); });
+chrome.alarms.onAlarm.addListener((a) => { if (a.name === "reconnect") { probe(); checkWaiting().catch(() => {}); } });
 chrome.runtime.onStartup.addListener(() => { probe(); purgeOld(); });
 chrome.runtime.onInstalled.addListener(() => { probe(); attachToOpenWhatsAppTabs(); });
 
@@ -548,7 +641,9 @@ async function timeline(chatIds, since) {
   return { ok: true, messages: out, unreadable_chats: unreadable };
 }
 
-async function openDashboardInWhatsApp() {
+async function openDashboardInWhatsApp(view) {
+  // Which section to show when it opens (read once by the dashboard, valid 2 minutes)
+  if (view) await chrome.storage.local.set({ open_dash_view: { view: String(view), at: Date.now() } });
   const tab = await findWhatsAppTab();
   if (!tab) {
     // WhatsApp Web not open yet: open one; once loaded, the sidebar script opens the dashboard automatically
@@ -653,6 +748,15 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   }
   if (msg?.type === "dash_clear_data" && (fromDash(sender) || fromWaPage(sender))) {
     clearData(Array.isArray(msg.kinds) ? msg.kinds : []).then(reply, (e) => reply({ ok: false, reason: String(e?.message || e) }));
+    return true;
+  }
+  // "AI replies": who is waiting, per project (for the dashboard)
+  if (msg?.type === "dash_jobs" && (fromDash(sender) || fromWaPage(sender))) {
+    waitingJobs(null).then((r) => reply(r.w?.ok
+      ? { ok: true, notify: r.s.notify,
+          groups: r.groups.map((g) => ({ label: g.label, drafted: g.drafted, jobs: g.jobs.map((j) => ({ id: j.id, name: j.name, is_group: j.is_group, waiting_hours: j.waiting_hours })) })) }
+      : { ok: false, notify: r.s.notify, reason: r.w?.reason || tr("WhatsApp Web 读不到", "WhatsApp Web can't be read") }),
+    (e) => reply({ ok: false, reason: String(e?.message || e) }));
     return true;
   }
   if (msg?.type === "dash_clear_media" && (fromDash(sender) || fromWaPage(sender))) {

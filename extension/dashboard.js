@@ -12,6 +12,7 @@ localizeDOM(ROOT, {"自动「不用回」": "Auto \"No reply needed\"", "等了�
 localizeDOM(ROOT, {"新的 AI 草稿": "New AI drafts", "看全部草稿": "See all drafts", "还没发出去。打开对话，草稿会出现在输入框上方；你看过再按发送。": "Not sent yet. Open the chat and the draft appears above the message box; check it, then press send yourself."});
 localizeDOM(ROOT, {"我的资料": "My data", "存了什么 · 清除": "What is stored · Clear", "这些资料只存在这台电脑的 Chrome 里，不会传到网络上。清除后没办法复原。已经下载到「下载 / AI for Business Chat Assistant」的文件不会被删掉，要删请自己在文件夹里删。": "This data is kept only in Chrome on this computer and is never sent over the internet. Clearing cannot be undone. Files already in Downloads / AI for Business Chat Assistant are not deleted; delete them in the folder yourself.", "全部清除": "Clear everything", "上面每一项都清掉，包括配对。之后要用，要在 AI 里问「WhatsApp 状态」拿新的配对码重新配对。": "Clears every item above, including pairing. To use it again, ask your AI \"WhatsApp status\" for a new pairing code.", "取消": "Cancel", "清除": "Clear"});
 localizeDOM(ROOT, {"取消配对": "Unpair", "插件忘掉配对密钥、断开所有 AI。之后要用，要在 AI 里问「WhatsApp 状态」拿新的配对码重新配对。": "The extension forgets its pairing secret and disconnects every AI. To use it again, ask your AI \"WhatsApp status\" for a new pairing code and pair again.", "AI 下载的文件": "Files AI downloaded", "最近下载": "Recent downloads", "预览 · 安全检查": "Previews · safety checks", "你叫 AI 下载的照片、影片、语音和文件。预览图是插件重新画过的小图，不是原文件。这里不会打开文件。": "Photos, videos, voice notes and files you asked AI to download. Previews are small copies redrawn by the extension, not the original files. Nothing is opened here.", "怎么防恶意文件": "How malware is kept out", "检查什么 · 检查不到什么": "What is checked · what is not", "没有「打开」按钮，只有「在文件夹中显示」。打开前先确认是认识的人传的。": "There is no Open button, only Show in folder. Before opening a file, make sure someone you know sent it.", "清空这份纪录": "Clear this list"});
+localizeDOM(ROOT, {"AI 回复": "AI replies", "让 AI 起草": "Let AI draft", "让 AI 起草回复": "Have your AI draft replies", "按一下，Claude 开一个新对话、写好指令；你选好模型，按 Enter。AI 只存草稿，不会发送。": "One click opens a new Claude chat with the instructions written in. Pick the model, then press Enter. The AI only saves drafts; nothing is sent.", "即时看着（Live watch）": "Live watch", "AI 看着你所有的 WhatsApp 对话（不用先点开），谁传信息就帮谁起草。Claude 那个视窗要一直开着；跟它说「停」就停。": "Your AI watches all your WhatsApp chats (no need to open them) and drafts a reply for whoever messages you. Keep that Claude conversation open; tell it \"stop\" to stop.", "有人在等时通知我": "Notify me when someone is waiting", "有新的人在等你回，Chrome 跳出通知；点一下打开这里。通知只在你的电脑上。": "When someone new is waiting for your reply, Chrome shows a notification; click it to open this page. Notifications stay on your computer.", "开": "On", "通知": "Notifications"});
 
 const $ = (id) => ROOT.getElementById(id);
 // Talk to the background script: with a time limit; show a clear message if the extension was reloaded (old page lost its link)
@@ -173,6 +174,7 @@ async function load() {
   DATA.analyzed = r.drafts.map((d) => ({ d, a: analyze(d) }));
   await applyIgnored();
   render();
+  loadJobs();
 }
 // "No reply needed": chats the user marked are not counted as "waiting for you" until the other side sends a new message
 let IGNORED = {};
@@ -488,7 +490,7 @@ $("clearAllData").addEventListener("click", async (e) => {
 const DATA_KINDS_ALL = DATA_ROWS.map((r) => r.k);
 
 // ---------- Switch sections (one at a time; URL #activity opens one directly) ----------
-const TITLES = { overview: tr("概览", "Overview"), activity: tr("AI 活动纪录", "AI activity"), files: tr("AI 下载的文件", "Files AI downloaded"), drafts: tr("草稿 vs 实际", "Drafts vs actual"), export: tr("导出", "Export"), data: tr("我的资料", "My data"), settings: tr("设定", "Settings") };
+const TITLES = { overview: tr("概览", "Overview"), replies: tr("AI 回复", "AI replies"), activity: tr("AI 活动纪录", "AI activity"), files: tr("AI 下载的文件", "Files AI downloaded"), drafts: tr("草稿 vs 实际", "Drafts vs actual"), export: tr("导出", "Export"), data: tr("我的资料", "My data"), settings: tr("设定", "Settings") };
 function show(view, push = true) {
   if (!TITLES[view]) view = "overview";
   ROOT.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== "v-" + view; });
@@ -497,6 +499,7 @@ function show(view, push = true) {
   ROOT.querySelector(".scroll").scrollTop = 0;
   if (push && !EMBED) history.replaceState(null, "", "#" + view);
   if (view === "data") renderData();
+  if (view === "replies") setTimeout(loadJobs, 0); // after mount() has finished (show() can run before the AI replies code is set up)
 }
 ROOT.querySelectorAll(".menu .item").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
 if (!EMBED) addEventListener("hashchange", () => show(location.hash.slice(1), false));
@@ -1271,6 +1274,82 @@ async function exportTimeline(rows) {
 }
 
 
+// ---------- AI replies: who is waiting, one-click start, live watch ----------
+// Each chat can carry a project label set by the AI (set_chat_project); default none. No project editor here.
+// Starting the AI = a real link the user clicks (claude:// opens a new chat in Claude Desktop with the prompt
+// filled in; the user picks the model and presses Enter). Prompts contain no chat content. Nothing here sends anything.
+const AP = globalThis.AIProjects;
+let JOBS = null;      // last dash_jobs answer
+async function loadJobs() {
+  if (!AP) return;
+  let r;
+  try { r = await ask({ type: "dash_jobs" }, 20000); } catch (e) { r = { ok: false, reason: failText(e) }; }
+  JOBS = r || { ok: false };
+  renderReplies();
+}
+function copyText(text, btn, what) {
+  const done = (ok) => {
+    $("repliesMsg").textContent = ok
+      ? tr(`已复制${what}。贴到 ChatGPT / Codex 或其他已装这个插件的 AI，按 Enter。`, `Copied ${what}. Paste it into ChatGPT / Codex or any AI app that has this plugin, then press Enter.`)
+      : tr("复制不了，请手动选取下面的文字复制：", "Couldn't copy. Select and copy this text yourself: ") + text;
+    if (ok) { btn.textContent = tr("已复制", "Copied"); setTimeout(() => { if (btn.isConnected) btn.textContent = tr("复制指令", "Copy prompt"); }, 2500); }
+  };
+  navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+}
+function startButtons(prompt, what, disabled) {
+  const link = el("a", { class: "primary-btn launch-link", href: AP.launchUrl(prompt), "aria-disabled": disabled ? "true" : null,
+    title: tr("在 Claude 桌面版开新对话，指令已写好；你按 Enter 才开始", "Opens a new chat in Claude Desktop with the instructions filled in; it starts only when you press Enter") },
+    tr("用 Claude 开始", "Start in Claude"));
+  link.addEventListener("click", (e) => {
+    if (!e.isTrusted) { e.preventDefault(); return; }
+    $("repliesMsg").textContent = tr("Chrome 可能会问要不要打开 Claude，选「打开」。在 Claude 选好模型再按 Enter。", "Chrome may ask whether to open Claude: choose Open. In Claude, pick the model, then press Enter.");
+  });
+  const copy = el("button", { type: "button", class: "sec-btn" }, tr("复制指令", "Copy prompt"));
+  copy.addEventListener("click", (e) => { if (e.isTrusted) copyText(prompt, copy, what); });
+  return [copy, link];
+}
+function renderReplies() {
+  if (!AP) return;
+  const groups = JOBS?.ok ? JOBS.groups : [];
+  const total = groups.reduce((t, g) => t + g.jobs.length, 0);
+  const b = $("mb-replies"); b.hidden = !total; b.textContent = total > 99 ? "99+" : String(total || "");
+  $("subReplies").textContent = JOBS?.ok ? (total ? tr(`${total} 人还没有草稿`, `${total} without a draft`) : tr("都处理好了", "All handled")) : tr("让 AI 起草", "Let AI draft");
+
+  // One row for everyone waiting; plus one row per project the AI has put chats under
+  const list = $("projJobs");
+  list.replaceChildren();
+  if (!JOBS?.ok) list.append(el("li", {}, el("span", { class: "meta", text: JOBS?.reason || tr("打开 WhatsApp Web 后才看得到。", "Open WhatsApp Web to see this.") })));
+  else {
+    const drafted = groups.reduce((t, g) => t + g.drafted, 0);
+    const row = (title, jobs, dr, prompt, what) => {
+      const n = jobs.length;
+      const names = jobs.slice(0, 3).map((j) => j.name).join(", ") + (n > 3 ? tr(` 等 ${n} 人`, ` +${n - 3}`) : "");
+      const meta = (n ? tr(`${n} 人在等，还没有草稿：`, `${n} waiting without a draft: `) + names : tr("没有人在等（或都有草稿了）", "No one waiting (or all have drafts)")) + (dr ? tr(` · ${dr} 个已有草稿`, ` · ${dr} already drafted`) : "");
+      return el("li", {},
+        el("span", { class: "proj-tx" }, el("span", { class: "proj-name", text: title }), el("span", { class: "proj-meta", text: meta })),
+        el("span", { class: "proj-btns" }, ...startButtons(prompt, what, !n)));
+    };
+    list.append(row(tr("所有在等的人", "Everyone waiting"), groups.flatMap((g) => g.jobs), drafted, AP.draftPrompt(""), tr("指令", "the prompt")));
+    for (const g of groups.filter((x) => x.label)) list.append(row(tr("项目：", "Project: ") + g.label, g.jobs, g.drafted, AP.draftPrompt(g.label), tr(`「${g.label}」的指令`, `the prompt for "${g.label}"`)));
+  }
+  $("watchBtns").replaceChildren(...startButtons(AP.watchPrompt(), tr("即时看着的指令", "the live watch prompt"), false));
+  const notify = JOBS ? JOBS.notify !== false : true;
+  ROOT.querySelectorAll("#notifySeg button").forEach((x) => x.setAttribute("aria-pressed", String((x.dataset.notify === "on") === notify)));
+}
+ROOT.querySelectorAll("#notifySeg button").forEach((x) => x.addEventListener("click", async (e) => {
+  if (!e.isTrusted || !AP) return;
+  const s = await AP.load();
+  await AP.save({ ...s, notify: x.dataset.notify === "on" });
+  loadJobs();
+}));
+// Opened from a notification: show "AI replies" (valid 2 minutes, read once)
+async function openRequestedView() {
+  try {
+    const { open_dash_view: v } = await chrome.storage.local.get("open_dash_view");
+    if (v && Date.now() - v.at < 120000 && TITLES[v.view]) { await chrome.storage.local.remove("open_dash_view"); show(v.view); }
+  } catch (_) {}
+}
+
 // ---------- Embedded in WhatsApp (mounted into a closed shadow DOM by sidebar.js) ----------
 function closeEmbed() { if (typeof OPTS.onClose === "function") OPTS.onClose(); }
 if (EMBED) {
@@ -1280,12 +1359,15 @@ if (EMBED) {
 }
 $("refresh").addEventListener("click", load);
 const onStore = (c, area) => {
-  if (area !== "local" || !DATA) return;
+  if (area !== "local") return;
+  if (c.open_dash_view?.newValue) openRequestedView();
+  if (!DATA) return;
   if (c.activity || c.drafts) { clearTimeout(reloadTimer); reloadTimer = setTimeout(load, 1500); }
 };
 let reloadTimer = null;
 chrome.storage.onChanged.addListener(onStore);
 show(EMBED ? "overview" : location.hash.slice(1), false);
+openRequestedView();
 load();
 return { destroy() { chrome.storage.onChanged.removeListener(onStore); clearTimeout(reloadTimer); clearInterval(poll); } };
 }

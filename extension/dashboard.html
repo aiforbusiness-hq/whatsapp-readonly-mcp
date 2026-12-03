@@ -27,6 +27,11 @@
         <span class="tx"><span class="t">概览</span><span class="d" id="subOverview">谁在等你回</span></span>
       <span class="mbadge" id="mb-overview" hidden></span>
       </button>
+      <button class="item" data-view="replies">
+        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg></span>
+        <span class="tx"><span class="t">AI 回复</span><span class="d" id="subReplies">让 AI 起草</span></span>
+      <span class="mbadge" id="mb-replies" hidden></span>
+      </button>
       <button class="item" data-view="activity">
         <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
         <span class="tx"><span class="t">AI 活动纪录</span><span class="d" id="subActivity">AI 读了什么</span></span>
@@ -198,6 +203,35 @@
           <div class="fold-body"><ul class="people" id="topList"></ul></div>
         </details>
         <p class="fine" id="coverage"></p>
+      </section>
+
+      <!-- AI replies: who is waiting (grouped by the project the AI gave each chat), one-click start in Claude, live watch -->
+      <section class="view" id="v-replies" hidden>
+        <div class="card">
+          <h3 class="card-title">让 AI 起草回复</h3>
+          <p class="hint">按一下，Claude 开一个新对话、写好指令；你选好模型，按 Enter。AI 只存草稿，不会发送。</p>
+          <ul class="proj-list" id="projJobs"></ul>
+          <p class="para muted-note" id="repliesMsg" role="status"></p>
+        </div>
+        <div class="card">
+          <div class="set-row">
+            <div class="exp-tx">
+              <h3>即时看着（Live watch）</h3>
+              <p>AI 看着你所有的 WhatsApp 对话（不用先点开），谁传信息就帮谁起草。Claude 那个视窗要一直开着；跟它说「停」就停。</p>
+            </div>
+            <span class="proj-btns" id="watchBtns"></span>
+          </div>
+          <div class="set-row set-sep">
+            <div class="exp-tx">
+              <h3>有人在等时通知我</h3>
+              <p>有新的人在等你回，Chrome 跳出通知；点一下打开这里。通知只在你的电脑上。</p>
+            </div>
+            <div class="seg" id="notifySeg" role="group" aria-label="通知">
+              <button type="button" data-notify="on" aria-pressed="false">开</button>
+              <button type="button" data-notify="off" aria-pressed="false">关</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- AI activity log -->
@@ -382,6 +416,7 @@
 </div>
 <div id="tip" class="tip" role="tooltip" hidden></div>
 <script src="i18n.js"></script>
+<script src="projects.js"></script>
 <script src="dashboard.js"></script>
 </body>
 </html>

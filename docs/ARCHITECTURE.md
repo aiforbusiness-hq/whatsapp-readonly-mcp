@@ -28,7 +28,8 @@ Each AI conversation starts its own copy of server.js, with no limit on how many
   - `drafts.js` draft list (`chrome.storage.local`, 90 days)
   - `activity.js` AI activity log (each MCP request: time, which AI, command, count; no message content is stored; 90 days / 1000 entries)
   - `sidebar.js` "AI" icon in WhatsApp's left sidebar → full-page dashboard (an iframe of the extension page, `use_dynamic_url`)
-  - `dashboard.html/js/css` dashboard: overview stats, AI activity log, drafts vs. actual replies, data safety diagram, export (CSV / JSON, saved on this computer)
+  - `dashboard.html/js/css` dashboard: overview stats, AI replies (projects, one-click start), AI activity log, drafts vs. actual replies, data safety diagram, export (CSV / JSON, saved on this computer)
+  - `projects.js` AI replies (0.13.0): each chat can carry one project label (default none; set by the AI with `set_chat_project`; no project editor in the extension), reply jobs (waiting, no fresh draft) grouped by label, the prompts and the `claude://` link. Stored in `chrome.storage.local` `chat_projects`. `background.js` also shows a Chrome notification when someone new is waiting (checked with the 30-second alarm, from the index only); clicking it opens the dashboard's "AI replies"
   - `background.js` connects to the local program, handles pairing, passes commands on
 - `plugins/aiforbusiness-chat-assistant/` Claude Code / ChatGPT (Codex) plugin: holds only the plugin settings, icon and `server/` (the local MCP program, **zero external packages**: hand-written MCP stdio + a minimal WebSocket server)
 - `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` plugin marketplaces (point to the plugin folder above)
@@ -48,6 +49,9 @@ Each AI conversation starts its own copy of server.js, with no limit on how many
 | `list_awaiting_reply` | Read-only | The other person wrote last and I have not replied |
 | `save_draft` | Writes draft list | Saves a reply draft (does not send) |
 | `list_drafts` | Read-only | Drafts + time + the actual reply (for research comparison) |
+| `get_reply_jobs` | Read-only | People waiting for a reply without a fresh draft, grouped by each chat's project label (0.13.0) |
+| `wait_for_reply_jobs` | Read-only | Live watch: waits (default 50 s, max 280 s, never past `stop_at`) until someone new is waiting, then returns up to 10 people with their last 6 messages. Leaves out groups without a project and people who wrote more than 24 h ago by default. One watch at a time per computer (`watch-lease.json` in the data folder, expires by itself). Stops within 20 s if WhatsApp Web or the extension is down. Empty checks are not logged (0.13.0) |
+| `set_chat_project` | Writes a label | Puts a chat under a project (a label kept in the extension); "none" clears it; "skip" means never a reply job again (0.13.0) |
 
 ## Language
 
@@ -58,8 +62,9 @@ Each AI conversation starts its own copy of server.js, with no limit on how many
 
 - The program has no code to send, press Enter, mark as read or delete. Filling text and opening a chat accept only real clicks with `event.isTrusted`
 - The WebSocket binds only to `127.0.0.1`. It accepts only `Origin: chrome-extension://<fixed ID>` with `Host: 127.0.0.1:<port>`. 6-digit pairing code (SPAKE2, each attempt can guess only one code; valid for 3 minutes after the AI gives it, the code changes after 5 tries, at most 12 tries per start) → 64-character random secret (`~/.whatsapp-readonly-mcp/secret`, permissions 600)
-- Several server.js copies share one connection: on the same 127.0.0.1 port, both sides check each other with `~/.whatsapp-readonly-mcp/hub-token` (permissions 600; the token itself is not sent). Any request with an `Origin` (any web page) is refused. Only those 9 commands can be called. During a handover, reads are retried and saving a draft never happens twice
-- Extension CSP: `connect-src ws://127.0.0.1:*`. The only permissions are `scripting`, `storage`, `alarms`, `downloads`, `offscreen` + `https://web.whatsapp.com/*`
+- Several server.js copies share one connection: on the same 127.0.0.1 port, both sides check each other with `~/.whatsapp-readonly-mcp/hub-token` (permissions 600; the token itself is not sent). Any request with an `Origin` (any web page) is refused. Only those 11 commands can be called. During a handover, reads are retried and saving a draft never happens twice
+- Extension CSP: `connect-src ws://127.0.0.1:*`. The only permissions are `scripting`, `storage`, `alarms`, `downloads`, `offscreen`, `notifications` + `https://web.whatsapp.com/*`
+- "Draft with Claude" is a real `claude://claude.ai/new?q=` link the user clicks: Claude Desktop opens a new chat with the prompt filled in and starts only when the user presses Enter. The prompt names the project and contains no chat content
 - There is only one kind of outside network request: when the AI calls `download_media` through MCP, the WhatsApp tab fetches that one file from WhatsApp's own media server (accepted only if the SHA-256 matches; `downloader.js`, `media.js`). Apart from that, zero outside network requests: no analytics, update checks, remote code or web fonts
 
 ## Development
@@ -73,6 +78,7 @@ node --test tests/scan.test.mjs            # malicious file checks (fake files)
 node --test tests/rogue.test.mjs           # local connection: a fake program cannot get the secret or do anything (real extension code + real local program)
 node --test tests/download.e2e.mjs        # download: real extension + test Chromium + fake WhatsApp (set CHROMIUM_PATH; about 1 minute)
 node --test tests/hub.test.mjs            # shared connection tests (own port and folder, does not touch the real pairing); needs Node 22+
+node --test tests/projects.test.mjs       # AI replies: project labels, reply jobs, prompts, get_reply_jobs / set_chat_project / wait_for_reply_jobs (fake data)
 ```
 
 Plugins (the root of this repo / of the student zip is itself the plugin marketplace):

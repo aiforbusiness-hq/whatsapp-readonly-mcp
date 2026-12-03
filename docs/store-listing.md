@@ -49,6 +49,7 @@ Let the user's own AI app (Claude or ChatGPT, running on the same computer) read
 | `alarms` | Checks every 30 seconds whether the local AI plugin is running, so it reconnects without the user doing anything. |
 | `downloads` | Saves the one photo, video or file the AI was asked to download into the Downloads folder. |
 | `offscreen` | Builds the file to save from its downloaded parts (Chrome's service worker cannot create a download link). |
+| `notifications` | Tells the user when someone new is waiting for a reply, so they can have their AI draft one. Shown only on this computer; can be turned off in the dashboard. |
 
 ## Remote code
 
