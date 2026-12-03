@@ -170,7 +170,10 @@ export function scanner() {
       if (!b && !(real in ALLOWED)) b = block("TYPE_NOT_ALLOWED", { t: [typeLabel(real), typeLabel(real, true)] });
       if (!b && real !== "office" && hasEocd(tail)) b = block("HIDDEN_ARCHIVE");
       const want = expectedFamily(name, mime), got = FAMILY[real];
-      if (!b && want && want !== "other" && want !== got) {
+      // An archive whose name says something else (e.g. "invoice.pdf" that is really a ZIP) is disguised, not just "not allowed":
+      // media.js may save a real archive after the user confirms, never a disguised one
+      const archiveNotAllowed = b?.code === "TYPE_NOT_ALLOWED" && got === "archive";
+      if ((!b || archiveNotAllowed) && want && want !== "other" && want !== got) {
         const ex = { image: ["图片", "a picture"], av: ["影片 / 声音", "video or audio"], pdf: ["PDF", "a PDF"], office: ["Office 文件", "an Office file"], ole: ["Office 文件", "an Office file"], archive: ["压缩档", "an archive"], text: ["文字文件", "a text file"], rtf: ["RTF", "an RTF document"], svg: ["SVG", "an SVG"], html: ["网页", "a web page"] }[want] || ["?", "?"];
         b = { code: "DISGUISED", zh: B.DISGUISED[0].replace("%e", ex[0]).replace("%r", typeLabel(real)), en: B.DISGUISED[1].replace("%e", ex[1]).replace("%r", typeLabel(real, true)) };
       }

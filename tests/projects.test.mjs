@@ -195,3 +195,24 @@ test("wait_for_reply_jobs: first call returns who is waiting, then only new ones
   const down = { seenJobs: new Map(), request: async () => ({ ok: false, code: "WA_TAB_NOT_OPEN" }) };
   assert.equal((await wait.run(down, { wait_seconds: 5 })).code, "WA_TAB_NOT_OPEN");
 });
+
+test("switches: drafting and watch are on by default; when the user turns one off the watch stops at once", async () => {
+  assert.deepEqual([AP.normalize(null).drafting, AP.normalize(null).watch], [true, true]);
+  assert.equal(AP.normalize({ watch: false }).watch, false);
+  for (const code of ["WATCH_OFF", "DRAFTING_OFF"]) {
+    const br = { seenJobs: new Map(), request: async () => ({ ok: false, code, reason: "off" }) };
+    const t = Date.now();
+    const r = await tool("wait_for_reply_jobs").run(br, { wait_seconds: 60 });
+    assert.equal(r.stop, true);
+    assert.equal(r.code, code);
+    assert.ok(Date.now() - t < 3000);
+  }
+});
+
+test("every extension script parses (a broken quote in one file breaks the whole page)", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { readdirSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const dir = fileURLToPath(new URL("../extension/", import.meta.url));
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".js"))) execFileSync(process.execPath, ["--check", dir + f], { stdio: "pipe" });
+});

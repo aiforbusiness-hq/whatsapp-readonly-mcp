@@ -235,6 +235,10 @@ async function waitingJobs(only, opts = {}) {
   return { s, w, drafts, ...AIProjects.computeJobs(s, w.chats, drafts, only, opts) };
 }
 async function replyJobs(p) {
+  // The user's switches on the AI replies page (both on by default). A watch call is marked quiet.
+  const sw = await AIProjects.load();
+  if (!sw.drafting) return { ok: false, code: "DRAFTING_OFF", reason: "The user turned off \"AI drafts replies\" in the extension's AI replies page. Do not draft replies for people waiting; stop and tell the user in one line. They can turn it back on there." };
+  if (p.quiet && !sw.watch) return { ok: false, code: "WATCH_OFF", reason: "The user turned off \"Live watch and scheduled shifts\" in the extension's AI replies page. Stop the watch now and tell the user in one line. They can turn it back on there." };
   const opts = {
     includeGroups: p.include_groups !== false,
     maxAgeMs: Number(p.max_age_hours) > 0 ? Math.min(Number(p.max_age_hours), 24 * 90) * 3600000 : 0
@@ -737,6 +741,17 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     return true;
   }
   // "Files downloaded by AI": can only show in folder (not open) and clear the log (files are not deleted)
+  // Media & files: the user confirmed (twice, on the page) an archive the AI asked for. Only a file that is waiting
+  // for the user's OK in the media log can be saved this way; it is saved, never opened.
+  if (msg?.type === "dash_confirm_media" && (fromDash(sender) || fromWaPage(sender))) {
+    (async () => {
+      const id = String(msg.message_id || "");
+      const list = (await chrome.storage.local.get("media_log")).media_log || [];
+      if (!id || !list.some((x) => x.message_id === id && x.status === "needs_ok")) return { ok: false, reason: "Not waiting for your OK" };
+      return downloadMedia({ message_id: id }, { userOk: true });
+    })().then(reply, (e) => reply({ ok: false, reason: String(e?.message || e) }));
+    return true;
+  }
   if (msg?.type === "dash_show_file" && (fromDash(sender) || fromWaPage(sender))) {
     showFile(Number(msg.download_id)).then(reply, () => reply({ ok: false }));
     return true;
@@ -753,9 +768,9 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   // "AI replies": who is waiting, per project (for the dashboard)
   if (msg?.type === "dash_jobs" && (fromDash(sender) || fromWaPage(sender))) {
     waitingJobs(null).then((r) => reply(r.w?.ok
-      ? { ok: true, notify: r.s.notify,
+      ? { ok: true, notify: r.s.notify, drafting: r.s.drafting, watch: r.s.watch,
           groups: r.groups.map((g) => ({ label: g.label, drafted: g.drafted, jobs: g.jobs.map((j) => ({ id: j.id, name: j.name, is_group: j.is_group, waiting_hours: j.waiting_hours })) })) }
-      : { ok: false, notify: r.s.notify, reason: r.w?.reason || tr("WhatsApp Web 读不到", "WhatsApp Web can't be read") }),
+      : { ok: false, notify: r.s.notify, drafting: r.s.drafting, watch: r.s.watch, reason: r.w?.reason || tr("WhatsApp Web 读不到", "WhatsApp Web can't be read") }),
     (e) => reply({ ok: false, reason: String(e?.message || e) }));
     return true;
   }

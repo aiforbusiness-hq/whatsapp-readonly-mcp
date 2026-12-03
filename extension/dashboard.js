@@ -11,7 +11,7 @@ const EMBED = !!OPTS.embed;
 localizeDOM(ROOT, {"自动「不用回」": "Auto \"No reply needed\"", "等了超过这么多天的对话，自动当作不用回，不算进「等你回」。对方再传信息就会回来。": "Chats waiting longer than this count as \"No reply needed\" and leave the waiting list. They come back when the person messages again.", "自动不用回": "Auto no reply needed", "关": "Off", "3 天": "3 days", "7 天": "7 days", "14 天": "14 days", "30 天": "30 days", "全部标为不用回": "Mark all as No reply needed", "请让电脑开着，并在 Chrome 打开 WhatsApp Web。关掉了，AI 就读不到。": "Keep your computer on and WhatsApp Web open in Chrome. Your AI can only read it while they're open.", "设定": "Settings", "语言": "Language", "仪表板、插件弹窗和输入框上方的草稿卡用的语言。": "Used by the dashboard, the extension popup and the draft card above the message box.", "跟浏览器": "Same as browser", "AI for Business Chat Assistant 仪表板": "AI for Business Chat Assistant dashboard", "连接中…": "Connecting…", "仪表板": "Dashboard", "概览": "Overview", "谁在等你回": "Who's waiting for you", "AI 活动纪录": "AI activity", "AI 读了什么": "What your AI read", "草稿 vs 实际": "Drafts vs actual", "AI 草稿用了多少": "How much AI drafting you used", "导出": "Export", "CSV / JSON 存到下载": "CSV / JSON to Downloads", "资料只留在你的浏览器，只在你要求时由 AI 连接器读取。": "Your data stays in your browser. Your AI connector reads it only when you ask.", "重新读取": "Refresh", "在新分页打开": "Open in new tab", "关闭仪表板（Esc）": "Close dashboard (Esc)", "关闭（Esc）": "Close (Esc)", "配对码": "Pairing code", "6 位数": "6 digits", "配对": "Pair", "资料只在你的电脑里": "Your data stays on your computer", "只走本机连线（127.0.0.1）。我们没有服务器，": "Local connections only (127.0.0.1). We have no server, and ", "对话不经过我们。": "your chats never pass through us.", "你的 AI 通过 Plugin（MCP），用上锁的本机连线连到 Chrome Extension，再读 WhatsApp Web。全部在你的电脑里。": "Your AI connects through its Plugin (MCP) over a locked local connection to the Chrome extension, which reads WhatsApp Web. All on your computer.", "你的电脑": "Your computer", "你的 AI + Plugin": "Your AI + Plugin", "只读": "Read-only", "怎么确定是安全的": "How you can tell it is safe", "现在就检查得到的 · 老实说": "What you can check now · the honest part", "你在 Claude / ChatGPT 里问问题时，AI 读到的内容会送去 Anthropic 或 OpenAI 处理，就像平常用 AI 一样；不会送到 AI for Business。": "When you ask Claude / ChatGPT a question, what the AI reads is sent to Anthropic or OpenAI to process, just like normal AI use. Nothing is sent to AI for Business.", "这是非官方工具，用的是 WhatsApp Web 内部的读法。WhatsApp 有可能限制账号；建议先用工作副号。": "This is an unofficial tool that reads WhatsApp Web internals. WhatsApp could restrict accounts; try it with a work number first.", "程序不会发信息，回复永远由你自己按发送。": "The program never sends messages; you always press send yourself.", "想完全清掉：插件弹窗「清空草稿」、「AI 活动纪录」清空纪录，再移除插件。": "To remove everything: \"Clear drafts\" in the extension popup, clear \"AI activity\", then remove the extension.", "个人在等你回": "waiting for your reply", "看全部": "See all", "你应该知道": "Worth knowing", "信息趋势": "Message trends", "近 14 天收发量 · 别人几点找你": "Last 14 days · when people message you", "图表": "Charts", "近 14 天": "Last 14 days", "时段": "By hour", "收到": "Received", "我发出": "You sent", "看表格": "Show table", "最活跃的对话": "Most active chats", "近 7 天": "Last 7 days", "近 14 天 AI 请求": "AI requests, last 14 days", "请求纪录": "Request log", "按 AI 筛选": "Filter by AI", "显示更多": "Show more", "关于这份纪录": "About this log", "存什么 · 怎么清空": "What is kept · how to clear it", "清空活动纪录": "Clear AI activity", "AI 草稿你用了（照用或改过再发）": "of AI drafts you used (as is or edited)", "每一条草稿": "Every draft", "按结果筛选": "Filter by result", "点一条看草稿和你实际发出的信息。": "Click one to see the draft and what you actually sent.", "时间范围": "Time range", "近 30 天": "Last 30 days", "近 90 天（全部）": "Last 90 days (all)", "对话时间线": "Chat timeline", "有 AI 草稿的对话，所有信息按时间排好；你发出的每一条都有时间，不管有没有用草稿。": "Chats that have AI drafts, every message in time order; each message you sent has its time, whether or not you used the draft.", "下载 CSV": "Download CSV", "放入 AI 草稿": "Include AI drafts", "草稿排在它建立的时间点（原本打算填进输入框的位置）": "Each draft is placed at the time it was created (where it was meant to go into the message box)", "放入对方的信息": "Include their messages", "关掉 = 只有你自己发出的信息": "Off = only the messages you sent", "其他格式": "Other formats", "只有草稿 · 草稿 + 回复 · JSON · 活动纪录": "Drafts only · drafts + replies · JSON · AI activity", "只有草稿": "Drafts only", "AI 写的每一条草稿和时间。": "Every draft the AI wrote, with its time.", "草稿 + 实际回复": "Drafts + actual replies", "每条草稿一行，旁边是插件估计的「那一轮」回复和相似度。": "One row per draft, next to the reply round the extension matched and the similarity.", "完整资料": "Full data", "给另一个 AI 分析用。": "For another AI to analyse.", "哪个 AI 什么时候读了什么。": "Which AI read what, and when.", "文件存到你电脑的「下载」文件夹，不会上传。CSV 可以用 Excel / Google 表格 / Numbers 打开。": "Files are saved to your Downloads folder and never uploaded. CSV opens in Excel / Google Sheets / Numbers.", "看文件真正的内容，不信名字。只存看得完、查得完的文件：照片、影片、声音、纯文字、PDF、新版 Office（docx / xlsx / pptx）。": "Judged by what the file really is, not its name. Only types that can be checked completely are saved: photos, video, audio, plain text, PDF and new Office files (docx / xlsx / pptx).", "其他一律不存：程序和脚本、网页、所有压缩档（zip、rar、7z）、旧版 Office（doc / xls / ppt）、RTF、SVG、名字跟内容对不上的文件。要的话，确认是认识的人传的，再自己在 WhatsApp 里下载。": "Everything else is refused: programs and scripts, web pages, all archives (zip, rar, 7z), old Office files (doc / xls / ppt), RTF, SVG, and files whose name does not match their content. If you trust the sender, download it in WhatsApp yourself.", "PDF 会解开每一部分检查：带程序码、会叫电脑执行程序、夹带别的文件，就不存。Office 文件带巨集、内嵌物件、DDE 或连到外面的范本，也不存。CSV 表格里有公式或指令（= + - @ 开头），也不存。加密、太大或太复杂看不完的，也不存。": "Every part of a PDF is unpacked and checked: code, starting programs or attached files means it is not saved. Office files with macros, embedded objects, DDE or outside templates are not saved either, nor CSV files with formulas or commands (cells starting with = + - @). Encrypted, too large or too complex files are not saved.", "没有「打开」按钮，只有「在文件夹中显示」。打开前先确认是认识的人传的。": "There is no Open button, only Show in folder. Before opening a file, make sure someone you know sent it.", "检查不到：照片、影片、PDF 阅读程序本身的漏洞，和新的病毒。电脑和 Chrome 的防毒还是要开着。": "Not caught: weaknesses in photo, video or PDF programs themselves, and new viruses. Keep your computer's and Chrome's virus protection on."});
 localizeDOM(ROOT, {"新的 AI 草稿": "New AI drafts", "看全部草稿": "See all drafts", "还没发出去。打开对话，草稿会出现在输入框上方；你看过再按发送。": "Not sent yet. Open the chat and the draft appears above the message box; check it, then press send yourself."});
 localizeDOM(ROOT, {"我的资料": "My data", "存了什么 · 清除": "What is stored · Clear", "这些资料只存在这台电脑的 Chrome 里，不会传到网络上。清除后没办法复原。已经下载到「下载 / AI for Business Chat Assistant」的文件不会被删掉，要删请自己在文件夹里删。": "This data is kept only in Chrome on this computer and is never sent over the internet. Clearing cannot be undone. Files already in Downloads / AI for Business Chat Assistant are not deleted; delete them in the folder yourself.", "全部清除": "Clear everything", "上面每一项都清掉，包括配对。之后要用，要在 AI 里问「WhatsApp 状态」拿新的配对码重新配对。": "Clears every item above, including pairing. To use it again, ask your AI \"WhatsApp status\" for a new pairing code.", "取消": "Cancel", "清除": "Clear"});
-localizeDOM(ROOT, {"取消配对": "Unpair", "插件忘掉配对密钥、断开所有 AI。之后要用，要在 AI 里问「WhatsApp 状态」拿新的配对码重新配对。": "The extension forgets its pairing secret and disconnects every AI. To use it again, ask your AI \"WhatsApp status\" for a new pairing code and pair again.", "AI 下载的文件": "Files AI downloaded", "最近下载": "Recent downloads", "预览 · 安全检查": "Previews · safety checks", "你叫 AI 下载的照片、影片、语音和文件。预览图是插件重新画过的小图，不是原文件。这里不会打开文件。": "Photos, videos, voice notes and files you asked AI to download. Previews are small copies redrawn by the extension, not the original files. Nothing is opened here.", "怎么防恶意文件": "How malware is kept out", "检查什么 · 检查不到什么": "What is checked · what is not", "没有「打开」按钮，只有「在文件夹中显示」。打开前先确认是认识的人传的。": "There is no Open button, only Show in folder. Before opening a file, make sure someone you know sent it.", "清空这份纪录": "Clear this list"});
+localizeDOM(ROOT, {"取消配对": "Unpair", "插件忘掉配对密钥、断开所有 AI。之后要用，要在 AI 里问「WhatsApp 状态」拿新的配对码重新配对。": "The extension forgets its pairing secret and disconnects every AI. To use it again, ask your AI \"WhatsApp status\" for a new pairing code and pair again.", "媒体与文件": "Media & files", "已关：AI 不会帮在等的人起草，即时看着和排班也停。你在对话里叫 AI 写某一条草稿，还是可以。": "Off: the AI does not draft for people waiting, and live watch and scheduled shifts stop too. You can still ask the AI in a chat to draft one reply.", "即时看着和排班（Live watch）": "Live watch and scheduled shifts", "AI 看着你所有的 WhatsApp 对话（不用先点开），谁传信息就帮谁起草。排好的看班也算在这里。关掉，正在看的 AI 会马上停。": "Your AI watches all your WhatsApp chats (no need to open them) and drafts a reply for whoever messages you. Scheduled watch shifts count too. Turn it off and a running watch stops at once.", "即时看着和排班": "Live watch and scheduled shifts", "要你检查的草稿": "Drafts to check", "AI 写好、还没发出的草稿。按「草稿」打开对话，草稿填在输入框；你看过再自己按发送。": "Drafts the AI wrote that are not sent yet. Press \"Draft\" to open the chat with the draft in the message box; check it, then press send yourself.", "现在没有要检查的草稿。": "No drafts to check right now.", "AI 草稿表现": "How the AI drafts did", "草稿 vs 你实际发出的": "Drafts vs what you actually sent", "起草 · 检查 · 表现": "Draft · check · results", "最近下载": "Recent downloads", "预览 · 安全检查": "Previews · safety checks", "你叫 AI 下载的照片、影片、语音和文件。预览图是插件重新画过的小图，不是原文件。这里不会打开文件。": "Photos, videos, voice notes and files you asked AI to download. Previews are small copies redrawn by the extension, not the original files. Nothing is opened here.", "怎么防恶意文件": "How malware is kept out", "检查什么 · 检查不到什么": "What is checked · what is not", "没有「打开」按钮，只有「在文件夹中显示」。打开前先确认是认识的人传的。": "There is no Open button, only Show in folder. Before opening a file, make sure someone you know sent it.", "清空这份纪录": "Clear this list"});
 localizeDOM(ROOT, {"AI 回复": "AI replies", "让 AI 起草": "Let AI draft", "让 AI 起草回复": "Have your AI draft replies", "按一下，Claude 开一个新对话、写好指令；你选好模型，按 Enter。AI 只存草稿，不会发送。": "One click opens a new Claude chat with the instructions written in. Pick the model, then press Enter. The AI only saves drafts; nothing is sent.", "即时看着（Live watch）": "Live watch", "AI 看着你所有的 WhatsApp 对话（不用先点开），谁传信息就帮谁起草。Claude 那个视窗要一直开着；跟它说「停」就停。": "Your AI watches all your WhatsApp chats (no need to open them) and drafts a reply for whoever messages you. Keep that Claude conversation open; tell it \"stop\" to stop.", "有人在等时通知我": "Notify me when someone is waiting", "有新的人在等你回，Chrome 跳出通知；点一下打开这里。通知只在你的电脑上。": "When someone new is waiting for your reply, Chrome shows a notification; click it to open this page. Notifications stay on your computer.", "开": "On", "通知": "Notifications"});
 
 const $ = (id) => ROOT.getElementById(id);
@@ -263,13 +263,13 @@ function render() {
   if (stats?.ok) $("subOverview").textContent = stats.totals.waiting_people ? tr(`${stats.totals.waiting_people} 个人在等你回`, `${stats.totals.waiting_people} waiting for your reply`) : tr("没有人在等你回", "No one is waiting for your reply");
   $("subActivity").textContent = activity.log[0] ? tr(`上一个请求：${ago(activity.log[0].time)}`, `Last request: ${ago(activity.log[0].time)}`) : tr("还没有请求", "No requests yet");
   const ds = draftSummary(90);
-  $("subDrafts").textContent = ds.total ? tr(`${ds.total} 条草稿 · 用了 ${pct(ds.useRate)}`, `${ds.total} drafts · ${pct(ds.useRate)} used`) : tr("还没有草稿", "No drafts yet");
+  $("howSub").textContent = ds.total ? tr(`近 90 天 ${ds.total} 条草稿 · 用了 ${pct(ds.useRate)}`, `${ds.total} drafts in 90 days · ${pct(ds.useRate)} used`) : tr("还没有草稿", "No drafts yet");
 
   const badge = (id, n, quiet) => { const b = $(id); b.hidden = !n; b.textContent = n > 99 ? "99+" : String(n || ""); b.classList.toggle("quiet", !!quiet); };
   badge("mb-overview", stats?.ok ? stats.totals.waiting_people : 0);
   const today = new Date().toDateString();
   badge("mb-activity", activity.log.filter((x) => new Date(x.time).toDateString() === today).length, true);
-  badge("mb-drafts", DATA.analyzed.filter((x) => (x.d.status === "pending" || x.d.status === "inserted" || x.d.status === "copied") && !x.a.act.length && Date.now() - Date.parse(x.d.created_at) < 7 * 86400000).length);
+  renderCheckDrafts();
   renderOverview();
   renderActivity();
   renderFiles();
@@ -443,7 +443,7 @@ function confirmBox(title, body, yes) {
 const DATA_ROWS = [
   { k: "drafts", t: () => tr("AI 草稿", "AI drafts"), d: () => tr("AI 帮你写的回覆草稿，和你后来真的发了什么（用来比较）。", "Reply drafts the AI wrote, and what you really sent afterwards (for comparing)."), n: (x) => tr(`${x.count} 份`, `${x.count}`) },
   { k: "activity", t: () => tr("AI 活动纪录", "AI activity"), d: () => tr("AI 什么时候读了什么（不存信息内容）。", "When the AI read what (message content is not kept)."), n: (x) => tr(`${x.count} 笔`, `${x.count} entries`) },
-  { k: "media", t: () => tr("AI 下载的文件纪录", "Files AI downloaded (list)"), d: () => tr("文件名、对话名、检查结果和小预览图。不会删掉已下载的文件。", "File name, chat name, check result and a small preview. Downloaded files are not deleted."), n: (x) => tr(`${x.count} 笔`, `${x.count} entries`) },
+  { k: "media", t: () => tr("媒体与文件纪录", "Media & files list"), d: () => tr("文件名、对话名、检查结果和小预览图。不会删掉已下载的文件。", "File name, chat name, check result and a small preview. Downloaded files are not deleted."), n: (x) => tr(`${x.count} 笔`, `${x.count} entries`) },
   { k: "index", t: () => tr("对话清单暂存", "Chat list cache"), d: () => tr("让 AI 读得快的对话清单（名字、最后一条信息）。Chrome 关掉就会自己消失；WhatsApp 开着时会重新整理一份。", "A chat list (names, last message) so the AI reads fast. It disappears when Chrome closes; WhatsApp rebuilds it while open."), n: (x) => tr(`${x.count} 个对话`, `${x.count} chats`) },
   { k: "ignored", t: () => tr("「不用回」标记", "\"No reply needed\" marks"), d: () => tr("你标了不用回的对话。", "Chats you marked as not needing a reply."), n: (x) => tr(`${x.count} 个`, `${x.count}`) },
   { k: "settings", t: () => tr("设定", "Settings"), d: () => tr("语言和自动「不用回」。清除后回到预设。", "Language and auto \"No reply needed\". Clearing resets them."), n: (x) => (x.count ? tr("有改过", "Changed") : tr("预设", "Default")) },
@@ -490,8 +490,11 @@ $("clearAllData").addEventListener("click", async (e) => {
 const DATA_KINDS_ALL = DATA_ROWS.map((r) => r.k);
 
 // ---------- Switch sections (one at a time; URL #activity opens one directly) ----------
-const TITLES = { overview: tr("概览", "Overview"), replies: tr("AI 回复", "AI replies"), activity: tr("AI 活动纪录", "AI activity"), files: tr("AI 下载的文件", "Files AI downloaded"), drafts: tr("草稿 vs 实际", "Drafts vs actual"), export: tr("导出", "Export"), data: tr("我的资料", "My data"), settings: tr("设定", "Settings") };
+const TITLES = { overview: tr("概览", "Overview"), replies: tr("AI 回复", "AI replies"), activity: tr("AI 活动纪录", "AI activity"), files: tr("媒体与文件", "Media & files"), export: tr("导出", "Export"), data: tr("我的资料", "My data"), settings: tr("设定", "Settings") };
 function show(view, push = true) {
+  // "Drafts vs actual" is now part of AI replies (old links #drafts open it there, unfolded)
+  let focus = null;
+  if (view === "drafts") { view = "replies"; focus = "howFold"; }
   if (!TITLES[view]) view = "overview";
   ROOT.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== "v-" + view; });
   ROOT.querySelectorAll(".menu .item").forEach((b) => { if (b.dataset.view === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -500,6 +503,7 @@ function show(view, push = true) {
   if (push && !EMBED) history.replaceState(null, "", "#" + view);
   if (view === "data") renderData();
   if (view === "replies") setTimeout(loadJobs, 0); // after mount() has finished (show() can run before the AI replies code is set up)
+  if (focus) setTimeout(() => { const f = $(focus); if (f.tagName === "DETAILS") f.open = true; f.scrollIntoView({ block: "start" }); }, 0);
 }
 ROOT.querySelectorAll(".menu .item").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
 if (!EMBED) addEventListener("hashchange", () => show(location.hash.slice(1), false));
@@ -527,16 +531,28 @@ function avatar(name) {
   const ch = Array.from(String(name || "?").trim())[0] || "?";
   return el("span", { class: "avatar", "aria-hidden": "true", style: null, text: ch.toUpperCase() });
 }
+// Icon buttons (fixed icons, no chat content); the full action is in the tooltip and aria-label
+const ICONS = {
+  draft: '<path d="M20 13v4a2 2 0 0 1-2 2H9l-5 3V7a2 2 0 0 1 2-2h5"/><path d="M17.5 3.5l3 3L13 14h-3v-3z"/>',
+  trash: '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/>'
+};
+function iconBtn(cls, icon, label) {
+  const b = el("button", { type: "button", class: "act-btn " + cls, title: label, "aria-label": label });
+  const v = s("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+  v.innerHTML = ICONS[icon];
+  b.append(v);
+  return b;
+}
 // Delete a draft: press twice (first press shows "Delete?", press again within 4 seconds); reload after deleting
 function removeBtn(id) {
-  const label = tr("删除", "Remove");
-  const b = el("button", { class: "remove-btn", title: tr("从草稿清单删掉这一条（不会动 WhatsApp）", "Delete this draft from the list (WhatsApp is not touched)") }, label);
+  const b = iconBtn("remove-btn", "trash", tr("删除这条草稿（不会动 WhatsApp）", "Remove this draft (WhatsApp is not touched)"));
+  const sure = el("span", { class: "sure", text: tr("确定？", "Sure?") });
   b.addEventListener("click", async (e) => {
     e.preventDefault();
     if (!e.isTrusted) return;
     if (!b.dataset.armed) {
-      b.dataset.armed = "1"; b.textContent = tr("确定删除？", "Remove? Click again");
-      setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = label; } }, 4000);
+      b.dataset.armed = "1"; b.append(sure); b.setAttribute("aria-label", tr("再按一次删除", "Press again to remove"));
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; sure.remove(); b.setAttribute("aria-label", b.title); } }, 4000);
       return;
     }
     const r = await ask({ type: "remove_draft", id }).catch((err) => { showBanner(failText(err)); return null; });
@@ -545,16 +561,24 @@ function removeBtn(id) {
   return b;
 }
 // Draft "Open": open the chat and fill the draft into the message box (never sends)
-function openDraftBtn(id) {
-  return el("button", {
-    class: "open-btn", title: tr("打开对话，草稿填进输入框（会标已读；不会发送）", "Open the chat with the draft filled in (marks it as read; nothing is sent)"),
-    onclick: async (e) => {
-      e.preventDefault();
-      if (!e.isTrusted) return;
-      const r = await ask({ type: "open_draft", id }).catch((err) => { showBanner(failText(err)); return null; });
-      if (r?.ok && EMBED) closeEmbed(); else if (r && !r.ok) showBanner(r.reason || tr("打不开", "Couldn't open"));
-    }
-  }, tr("打开并填入", "Open & fill in"));
+// Short chat name for the button tooltip ("Open Edwin's chat ...")
+function draftTarget(name) {
+  const n = String(name || "").replace(/\s+/g, " ").trim();
+  if (!n) return tr("对话", "WhatsApp");
+  // Whole name if short ("Kak Ros", "Aisha Rahman"); otherwise the first word ("Edwin")
+  const short = n.length <= 16 || /^[+\d]/.test(n) ? n : n.split(" ")[0];
+  return short.length > 16 ? short.slice(0, 15) + "…" : short;
+}
+function openDraftBtn(id, name) {
+  const b = iconBtn("draft-btn", "draft", tr(`打开 ${draftTarget(name)} 的对话，草稿填进输入框（会标已读；不会发送）`, `Open ${draftTarget(name)}'s chat with the draft in the message box (marks it as read; nothing is sent)`));
+  b.append(el("span", { text: tr("草稿", "Draft") })); // pen icon + word
+  b.addEventListener("click", async (e) => {
+    e.preventDefault();
+    if (!e.isTrusted) return;
+    const r = await ask({ type: "open_draft", id }).catch((err) => { showBanner(failText(err)); return null; });
+    if (r?.ok && EMBED) closeEmbed(); else if (r && !r.ok) showBanner(r.reason || tr("打不开", "Couldn't open"));
+  });
+  return b;
 }
 function openBtn(chatId) {
   return el("button", {
@@ -594,7 +618,21 @@ function renderNewDrafts() {
   $("newDraftsCard").hidden = !fresh.length;
   if (!fresh.length) return;
   $("newDraftsTitle").textContent = tr(`新的 AI 草稿（${fresh.length}）`, `New AI drafts (${fresh.length})`);
-  $("newDraftList").replaceChildren(...fresh.slice(0, 5).map(({ d }) => {
+  $("newDraftList").replaceChildren(...fresh.slice(0, 5).map(draftRow));
+  $("seeDrafts").textContent = fresh.length > 5 ? tr(`看全部（还有 ${fresh.length - 5} 条）`, `See all (${fresh.length - 5} more)`) : tr("看全部草稿", "See all drafts");
+}
+// Drafts the AI wrote that are not sent yet (any age up to 7 days; filled in / copied but not sent count too)
+const toCheck = (x) => (x.d.status === "pending" || x.d.status === "inserted" || x.d.status === "copied") && !x.a.act.length && Date.now() - Date.parse(x.d.created_at) < 7 * 86400000;
+function renderCheckDrafts() {
+  const rows = DATA.analyzed.filter(toCheck).sort((x, y) => Date.parse(y.d.created_at) - Date.parse(x.d.created_at));
+  $("checkTitle").textContent = rows.length ? tr(`要你检查的草稿（${rows.length}）`, `Drafts to check (${rows.length})`) : tr("要你检查的草稿", "Drafts to check");
+  $("checkList").replaceChildren(...rows.slice(0, 30).map(draftRow));
+  $("checkEmpty").hidden = !!rows.length;
+  CHECK_N = rows.length;
+  repliesBadge();
+}
+var CHECK_N = 0;
+function draftRow({ d }) {
     const av = avatar(d.chat_name);
     av.style.background = colorFor(d.chat_name);
     return el("li", { class: "is-new" }, el("div", { class: "row" }, av,
@@ -605,11 +643,9 @@ function renderNewDrafts() {
         el("span", { class: "tag new", text: tr("新", "New") }),
         el("time", { text: ago(d.created_at) }),
         el("span", { class: "by", text: tr("由 ", "by ") + clientName(d.source) + tr(" 写", "") }),
-        el("span", { class: "btns" }, removeBtn(d.id), openDraftBtn(d.id)))));
-  }));
-  $("seeDrafts").textContent = fresh.length > 5 ? tr(`看全部（还有 ${fresh.length - 5} 条）`, `See all (${fresh.length - 5} more)`) : tr("看全部草稿", "See all drafts");
+        el("span", { class: "btns" }, removeBtn(d.id), openDraftBtn(d.id, d.chat_name)))));
 }
-$("seeDrafts").addEventListener("click", () => { draftFilter = "all"; draftShown = 20; renderDrafts(); show("drafts"); });
+$("seeDrafts").addEventListener("click", () => { show("replies"); setTimeout(() => $("checkCard").scrollIntoView({ block: "start" }), 0); });
 
 function renderOverview() {
   renderNewDrafts();
@@ -671,7 +707,7 @@ function renderOverview() {
     if (d.useRate < 0.3) ins.push(["mid", tr(`AI 草稿你大多自己重写（只用了 ${pct(d.useRate)}）。可以跟 AI 说清楚你的语气，例如「短一点、口语一点」。`, `You mostly rewrite AI drafts (only ${pct(d.useRate)} used). Tell your AI the tone you want, e.g. \"shorter and more casual\".`)]);
     else ins.push(["ok", tr(`AI 草稿有 ${pct(d.useRate)} 你照用或改过再发。`, `You used ${pct(d.useRate)} of AI drafts as is or after editing.`)]);
   }
-  if (d.noreply > 0) ins.push(["mid", tr(`${d.noreply} 条 AI 草稿超过一天你都没回，去「草稿 vs 实际」看看是不是漏了。`, `${d.noreply} AI drafts got no reply for over a day. Check \"Drafts vs actual\" in case you missed them.`)]);
+  if (d.noreply > 0) ins.push(["mid", tr(`${d.noreply} 条 AI 草稿超过一天你都没回，去「AI 回复」的「AI 草稿表现」看看是不是漏了。`, `${d.noreply} AI drafts got no reply for over a day. Check \"How the AI drafts did\" under AI replies in case you missed them.`)]);
   if (st && st.reply_minutes_30d.count >= 5) ins.push(["info", tr(`一对一对话里，你一般 ${dur(st.reply_minutes_30d.median)} 内回复。`, `In 1-to-1 chats you usually reply within ${dur(st.reply_minutes_30d.median)}.`)]);
   const last = DATA.activity.marks.last_ai_request;
   ins.push(["info", last ? tr(`AI 上次读你的 WhatsApp 是 ${ago(last)}。每一次都记在「AI 活动纪录」。`, `Your AI last read your WhatsApp ${ago(last)}. Every read is listed in \"AI activity\".`) : tr("AI 还没有读过你的 WhatsApp。", "Your AI hasn't read your WhatsApp yet.")]);
@@ -859,7 +895,9 @@ function thumbCanvas(b64) {
   } catch (_) { return null; }
   return cv;
 }
+const ARCHIVE_REAL = new Set(["zip", "rar", "7z", "gz", "tar"]);
 function fileState(x) {
+  if (x.status === "needs_ok") return "needs";
   if (x.status === "blocked") return "blocked";
   if (x.status === "chrome_asks") return "asks";
   if (x.warnings?.length) return "warn";
@@ -867,11 +905,11 @@ function fileState(x) {
 }
 function renderFiles() {
   const list = Array.isArray(DATA.media) ? DATA.media : [];
-  const counts = { all: list.length, ok: 0, warn: 0, blocked: 0 };
+  const counts = { all: list.length, needs: 0, ok: 0, warn: 0, blocked: 0 };
   for (const x of list) { const st = fileState(x); counts[st === "asks" ? "warn" : st]++; }
   const nb = list.filter((x) => fileState(x) !== "ok" && Date.now() - Date.parse(x.time) < 86400000).length, mb = $("mb-files");
   mb.hidden = !nb; mb.textContent = String(nb || "");
-  const names = { all: tr("全部", "All"), ok: tr("安全检查通过", "Passed"), warn: tr("要小心", "Be careful"), blocked: tr("没存", "Not saved") };
+  const names = { all: tr("全部", "All"), needs: tr("等你确认", "Waiting for your OK"), ok: tr("安全检查通过", "Passed"), warn: tr("要小心", "Be careful"), blocked: tr("没存", "Not saved") };
   if (!counts[fileFilter] && fileFilter !== "all") fileFilter = "all";
   $("fileFilter").replaceChildren(...Object.keys(names).filter((k) => k === "all" || counts[k]).map((k) => el("button", {
     "aria-pressed": String(k === fileFilter), onclick: () => { fileFilter = k; renderFiles(); }
@@ -885,18 +923,39 @@ function renderFiles() {
     const pic = x.thumb && st !== "blocked" ? thumbCanvas(x.thumb) : null;
     const ic = s("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: "kind-ic" });
     ic.append(s("path", { d: KIND_IC[k] }));
-    const tag = st === "blocked" ? el("span", { class: "ftag bad", text: tr("没存：有危险", "Not saved: unsafe") })
+    const tag = st === "needs" ? el("span", { class: "ftag warn", text: tr("等你确认", "Waiting for your OK") })
+      : st === "blocked" ? el("span", { class: "ftag bad", text: tr("没存：有危险", "Not saved: unsafe") })
       : st === "asks" ? el("span", { class: "ftag warn", text: tr("Chrome 在问你", "Chrome is asking you") })
       : st === "warn" ? el("span", { class: "ftag warn", text: tr("要小心", "Be careful") })
       : el("span", { class: "ftag ok", text: tr("检查通过", "Check passed") });
     const why = [];
     if (x.block) why.push(el("li", { class: "bad", text: tr(x.block.zh, x.block.en) }));
     for (const w of x.warnings || []) why.push(el("li", { text: tr(w.zh, w.en) }));
+    if (st === "needs") why.push(el("li", { text: tr("AI 想下载这个压缩档。压缩档里面的文件没办法检查，所以要你确认才会存。只在你认识对方、也在等这个文件时才下载。", "The AI asked to download this archive. What is inside cannot be checked, so it is saved only after you confirm. Download it only if you know the sender and expected this file.") }));
     if (st === "asks") why.push(el("li", { text: tr("Chrome 觉得这种文件可能有害，要你在 Chrome 的下载清单里决定。不认识对方就选「删除」。", "Chrome thinks this kind of file may be harmful and is asking you in its downloads list. If you don't know the sender, choose Delete.") }));
     const named = x.real && !["unknown"].includes(x.real) ? realLabel(x.real) : (x.mime || "");
     const actions = [];
-    if (x.status === "saved" && x.exists) actions.push(el("button", { class: "text-btn", onclick: async (e) => {
+    if (st === "needs") actions.push(el("button", { class: "text-btn", onclick: async (e) => {
       if (!e.isTrusted) return;
+      const btn = e.currentTarget, kind = realLabel(x.real);
+      // Two separate confirmations, both default to Cancel
+      if (!(await confirmBox(tr(`下载这个${kind}？`, `Download this ${kind}?`),
+        tr(`「${x.file_name || "?"}」来自 ${x.chat || "?"}。压缩档里面的文件没办法检查，可能藏有病毒或程序。只在你认识对方、也在等这个文件时才下载。`,
+          `"${x.file_name || "?"}" from ${x.chat || "?"}. The files inside an archive cannot be checked and may hide a virus or a program. Download it only if you know the sender and expected this file.`),
+        tr("继续", "Continue")))) return;
+      if (!(await confirmBox(tr("确定要下载吗？", "Are you sure?"),
+        tr("会存到「下载 / AI for Business Chat Assistant」文件夹，不会自动打开。打开后不要执行里面的程序（.exe、.app、.bat、.js、.vbs 等）。", "It is saved to Downloads / AI for Business Chat Assistant and is not opened. After you open it, do not run any program inside (.exe, .app, .bat, .js, .vbs and so on)."),
+        tr("下载", "Download")))) return;
+      btn.disabled = true; btn.textContent = tr("下载中…", "Downloading…");
+      const r = await ask({ type: "dash_confirm_media", message_id: x.message_id }).catch((err) => ({ ok: false, reason: failText(err) }));
+      if (r?.ok || r?.status === "downloading") { btn.textContent = r.ok && r.status === "saved" ? tr("已下载", "Downloaded") : tr("下载中，稍后再看", "Still downloading, check again soon"); load(); }
+      else { btn.disabled = false; btn.textContent = tr("再试一次", "Try again"); showBanner(r?.reason || tr("下载失败", "Download failed")); }
+    } }, tr("下载压缩档…", "Download archive…")));
+    else if (x.status === "saved" && x.exists) actions.push(el("button", { class: "text-btn", onclick: async (e) => {
+      if (!e.isTrusted) return;
+      if (ARCHIVE_REAL.has(x.real) && !(await confirmBox(tr("打开文件夹？", "Open the folder?"),
+        tr("这是压缩档，里面的文件没有检查过。不要执行里面的程序（.exe、.app、.bat、.js、.vbs 等）。", "This is an archive; the files inside were not checked. Do not run any program inside (.exe, .app, .bat, .js, .vbs and so on)."),
+        tr("显示", "Show")))) return;
       const r = await ask({ type: "dash_show_file", download_id: x.download_id }).catch(() => null);
       if (!r?.ok) { e.target.textContent = tr("找不到文件（被删了或移走了）", "File not found (deleted or moved)"); e.target.disabled = true; }
     } }, tr("在文件夹中显示", "Show in folder")));
@@ -978,7 +1037,7 @@ function renderDrafts() {
         : el("div", { class: "note", text: o.hint }));
     const foot = el("div", { class: "chat-foot" },
       el("span", { text: a.sim != null ? tr(`相似度 ${pct(a.sim)} · 草稿后 ${dur(a.minutes)} 发出第一条`, `Similarity ${pct(a.sim)} · first message ${dur(a.minutes)} after the draft`) : tr("还没有可比对的信息", "Nothing to compare yet") }),
-      el("span", { class: "btns" }, removeBtn(d.id), openDraftBtn(d.id)));
+      el("span", { class: "btns" }, removeBtn(d.id), openDraftBtn(d.id, d.chat_name)));
     list.append(el("li", { class: isNewDraft({ d, a }) ? "is-new" : null }, el("details", {}, summary, chat, foot)));
   }
   const more = $("moreDrafts");
@@ -1292,7 +1351,7 @@ function copyText(text, btn, what) {
     $("repliesMsg").textContent = ok
       ? tr(`已复制${what}。贴到 ChatGPT / Codex 或其他已装这个插件的 AI，按 Enter。`, `Copied ${what}. Paste it into ChatGPT / Codex or any AI app that has this plugin, then press Enter.`)
       : tr("复制不了，请手动选取下面的文字复制：", "Couldn't copy. Select and copy this text yourself: ") + text;
-    if (ok) { btn.textContent = tr("已复制", "Copied"); setTimeout(() => { if (btn.isConnected) btn.textContent = tr("复制指令", "Copy prompt"); }, 2500); }
+    if (ok) { btn.textContent = tr("已复制", "Copied"); setTimeout(() => { if (btn.isConnected) btn.textContent = tr("手动", "Manual"); }, 2500); }
   };
   navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
 }
@@ -1304,16 +1363,24 @@ function startButtons(prompt, what, disabled) {
     if (!e.isTrusted) { e.preventDefault(); return; }
     $("repliesMsg").textContent = tr("Chrome 可能会问要不要打开 Claude，选「打开」。在 Claude 选好模型再按 Enter。", "Chrome may ask whether to open Claude: choose Open. In Claude, pick the model, then press Enter.");
   });
-  const copy = el("button", { type: "button", class: "sec-btn" }, tr("复制指令", "Copy prompt"));
+  const copy = el("button", { type: "button", class: "manual-link", title: tr("复制指令，自己贴到 Claude、ChatGPT 或别的 AI", "Copy the instructions and paste them into Claude, ChatGPT or another AI yourself") }, tr("手动", "Manual"));
   copy.addEventListener("click", (e) => { if (e.isTrusted) copyText(prompt, copy, what); });
   return [copy, link];
+}
+// Menu: one number for AI replies = people waiting without a draft + drafts to check
+function repliesBadge() {
+  const waiting = JOBS?.ok ? JOBS.groups.reduce((t, g) => t + g.jobs.length, 0) : 0, n = waiting + CHECK_N;
+  const b = $("mb-replies"); b.hidden = !n; b.textContent = n > 99 ? "99+" : String(n || "");
+  const parts = [];
+  if (JOBS?.ok && waiting) parts.push(tr(`${waiting} 人没草稿`, `${waiting} without a draft`));
+  if (CHECK_N) parts.push(tr(`${CHECK_N} 条要检查`, `${CHECK_N} to check`));
+  $("subReplies").textContent = parts.length ? parts.join(" · ") : JOBS?.ok ? tr("都处理好了", "All handled") : tr("起草 · 检查 · 表现", "Draft · check · results");
 }
 function renderReplies() {
   if (!AP) return;
   const groups = JOBS?.ok ? JOBS.groups : [];
   const total = groups.reduce((t, g) => t + g.jobs.length, 0);
-  const b = $("mb-replies"); b.hidden = !total; b.textContent = total > 99 ? "99+" : String(total || "");
-  $("subReplies").textContent = JOBS?.ok ? (total ? tr(`${total} 人还没有草稿`, `${total} without a draft`) : tr("都处理好了", "All handled")) : tr("让 AI 起草", "Let AI draft");
+  repliesBadge();
 
   // One row for everyone waiting; plus one row per project the AI has put chats under
   const list = $("projJobs");
@@ -1333,13 +1400,27 @@ function renderReplies() {
     for (const g of groups.filter((x) => x.label)) list.append(row(tr("项目：", "Project: ") + g.label, g.jobs, g.drafted, AP.draftPrompt(g.label), tr(`「${g.label}」的指令`, `the prompt for "${g.label}"`)));
   }
   $("watchBtns").replaceChildren(...startButtons(AP.watchPrompt(), tr("即时看着的指令", "the live watch prompt"), false));
-  const notify = JOBS ? JOBS.notify !== false : true;
-  ROOT.querySelectorAll("#notifySeg button").forEach((x) => x.setAttribute("aria-pressed", String((x.dataset.notify === "on") === notify)));
+  renderSwitches();
 }
-ROOT.querySelectorAll("#notifySeg button").forEach((x) => x.addEventListener("click", async (e) => {
-  if (!e.isTrusted || !AP) return;
+// Switches (all on by default): drafting, watch (live watch + scheduled shifts), notify. Watch needs drafting.
+function renderSwitches() {
+  const on = (k) => (JOBS ? JOBS[k] !== false : true);
+  ROOT.querySelectorAll("#v-replies .switch").forEach((b) => {
+    const k = b.dataset.sw, v = on(k), blocked = k === "watch" && !on("drafting");
+    b.setAttribute("aria-checked", String(v && !blocked));
+    b.disabled = blocked;
+  });
+  const d = on("drafting"), w = d && on("watch");
+  $("draftOnHint").hidden = !d; $("draftOffHint").hidden = d;
+  $("projJobs").hidden = !d;
+  $("watchBtns").hidden = !w;
+}
+ROOT.querySelectorAll("#v-replies .switch").forEach((b) => b.addEventListener("click", async (e) => {
+  if (!e.isTrusted || !AP || b.disabled) return;
   const s = await AP.load();
-  await AP.save({ ...s, notify: x.dataset.notify === "on" });
+  const next = b.getAttribute("aria-checked") !== "true";
+  b.setAttribute("aria-checked", String(next));
+  await AP.save({ ...s, [b.dataset.sw]: next });
   loadJobs();
 }));
 // Opened from a notification: show "AI replies" (valid 2 minutes, read once)

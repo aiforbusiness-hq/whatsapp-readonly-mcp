@@ -45,7 +45,7 @@ Each AI conversation starts its own copy of server.js, with no limit on how many
 | `get_messages` | Read-only | Reads the last N messages of a chat (≤100) |
 | `search_messages` | Read-only | Searches stored messages (including photo captions, file names, locations, contacts, polls) |
 | `get_media` | Read-only | Looks at the photo / sticker / file in a message (uses only what is already on the computer, no download; often only a small blurry preview) |
-| `download_media` | Download | Downloads the photo / video / voice message / file in a message and saves it to "Downloads / AI for Business Chat Assistant". It runs only when the AI calls it through MCP. It saves only types that can be fully checked (photos, videos, audio, text, PDF, newer Office files). Each part is checked before saving (`scan.js`). Archives and all other types are never saved. The dashboard's "Files downloaded by AI" shows previews |
+| `download_media` | Download | Downloads the photo / video / voice message / file in a message and saves it to "Downloads / AI for Business Chat Assistant". It runs only when the AI calls it through MCP. It saves only types that can be fully checked (photos, videos, audio, text, PDF, newer Office files). Each part is checked before saving (`scan.js`). Archives (ZIP / RAR / 7z / GZ / TAR) wait on the dashboard's "Media & files" page until the user confirms twice; then they are saved, never opened. A disguised archive is refused. All other types are never saved. "Media & files" shows previews |
 | `list_awaiting_reply` | Read-only | The other person wrote last and I have not replied |
 | `save_draft` | Writes draft list | Saves a reply draft (does not send) |
 | `list_drafts` | Read-only | Drafts + time + the actual reply (for research comparison) |

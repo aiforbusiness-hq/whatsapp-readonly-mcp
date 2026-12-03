@@ -101,7 +101,7 @@ await call("save_draft", { chat: "Kak Ros", text: "Hai Kak Ros, barang dah pos s
 await sleep(1500);
 
 // Extension pages as full tabs
-for (const [view, file] of [["overview", "1-overview.png"], ["activity", "2-ai-activity.png"], ["data", "4-my-data.png"]]) {
+for (const [view, file] of [["overview", "1-overview.png"], ["activity", "2-ai-activity.png"], ["data", "4-my-data.png"], ["replies", "6-ai-replies.png"], ["drafts", "7-ai-replies-results.png"]]) {
   await fetch(http + `/json/new?chrome-extension://${ID}/dashboard.html%23${view}`, { method: "PUT" });
   const s = await session(`chrome-extension://${ID}/dashboard.html#${view}`);
   await sleep(2000);

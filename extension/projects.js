@@ -1,7 +1,7 @@
 // AI replies: every chat can carry one project label. Default: none. The AI sets labels (set_chat_project);
 // the extension has no project editor. Reply jobs = people waiting without a fresh draft, grouped by label.
 // Plain script (no import/export): the background script loads it with `import "./projects.js"`, the dashboard as a content script / <script>.
-// Storage: chrome.storage.local "chat_projects" = { chats: { chatId: label }, notify: true }. Nothing here sends anything.
+// Storage: chrome.storage.local "chat_projects" = { chats: { chatId: label }, notify: true, drafting: true, watch: true }. Nothing here sends anything.
 (() => {
 if (globalThis.AIProjects) return;
 
@@ -27,7 +27,9 @@ function normalize(raw) {
       if (typeof k === "string" && k.length <= 120 && l) chats[k] = l;
     }
   }
-  return { chats, notify: s.notify !== false };
+  // Switches on the AI replies page, both on by default: drafting = the AI may list who is waiting for bulk drafting (get_reply_jobs);
+  // watch = live watch and scheduled watch shifts (wait_for_reply_jobs). Off = the extension refuses that request.
+  return { chats, notify: s.notify !== false, drafting: s.drafting !== false, watch: s.watch !== false };
 }
 async function load() {
   try { return normalize((await chrome.storage.local.get(KEY))[KEY]); } catch (_) { return normalize(null); }

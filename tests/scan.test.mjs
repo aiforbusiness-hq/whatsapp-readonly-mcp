@@ -241,3 +241,14 @@ test("Office DDE fields and DDE formulas are refused, even when Word splits the 
   assert.equal(await full(zip([CT, ["xl/workbook.xml", "<w/>"], ["xl/worksheets/sheet1.xml", "<c><f>SUM(A1:A3)</f></c>"]]), "book.xlsx"), null);
   assert.equal(await full(DOCX(["word/x.xml", '<w:instrText> HYPERLINK "https://x.test" </w:instrText><w:instrText> PAGE </w:instrText>']), "offer.docx"), null);
 });
+
+test("archives: a real ZIP is held for the user's OK (TYPE_NOT_ALLOWED); a ZIP named like another file stays disguised", () => {
+  const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04, ...new Array(60).fill(0)]);
+  const run = (name, mime) => { const s = scanner(); s.push(zip); return s.finish(name, mime); };
+  const ok = run("photos.zip", "application/zip");
+  assert.equal(ok.real, "zip");
+  assert.equal(ok.block.code, "TYPE_NOT_ALLOWED");
+  assert.equal(run("invoice.pdf", "application/pdf").block.code, "DISGUISED");
+  assert.equal(run("photo.jpg", "image/jpeg").block.code, "DISGUISED");
+  assert.equal(run("setup.exe", "application/zip").block.code, "PROGRAM_FILE");
+});

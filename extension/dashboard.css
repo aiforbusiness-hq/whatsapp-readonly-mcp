@@ -467,9 +467,15 @@ select { font: inherit; padding: 6px 10px; min-height: 36px; border: 1px solid v
 
 /* Delete draft: press twice to delete */
 .btns { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-.remove-btn { border: 1px solid var(--line-2); border-radius: 24px; background: var(--panel); color: var(--red); font-weight: 600; font-size: 13px; padding: 6px 14px; min-height: 34px; cursor: pointer; white-space: nowrap; }
+/* Icon buttons on drafts: pen = put the draft in the chat; bin = remove (press twice) */
+.act-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--panel); cursor: pointer; font-weight: 600; font-size: 13px; transition: background-color .15s ease, border-color .15s ease; }
+.act-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.act-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.draft-btn { background: var(--green); border-color: var(--green); color: #fff; padding: 0 14px 0 12px; }
+.draft-btn:hover { background: var(--green-dark); border-color: var(--green-dark); }
+.remove-btn { color: var(--red); }
 .remove-btn:hover { background: var(--red-soft); }
-.remove-btn[data-armed] { background: var(--red-soft); border-color: var(--red); }
+.remove-btn[data-armed] { background: var(--red-soft); border-color: var(--red); padding: 0 12px 0 8px; }
 
 /* AI replies: who is waiting, one-click start, live watch */
 .proj-list { list-style: none; margin: 0; padding: 0; }
@@ -482,3 +488,19 @@ select { font: inherit; padding: 6px 10px; min-height: 36px; border: 1px solid v
 .launch-link { display: inline-flex; align-items: center; text-decoration: none; }
 .launch-link[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 #notifySeg button[aria-pressed="true"] { background: var(--panel); color: var(--fg); font-weight: 600; box-shadow: var(--shadow); }
+
+/* AI replies: "How the AI drafts did" holds the old Drafts vs actual cards */
+.fold-body .fold-part + .fold-part { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+
+/* On/off switches on AI replies (role="switch", aria-checked) */
+.switch { position: relative; flex: none; width: 44px; height: 26px; border-radius: 13px; border: 0; padding: 0; background: var(--line-2); cursor: pointer; transition: background-color .2s ease; }
+.switch .knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s ease; }
+.switch[aria-checked="true"] { background: var(--green); }
+.switch[aria-checked="true"] .knob { transform: translateX(18px); }
+.switch:disabled { opacity: .45; cursor: not-allowed; }
+.switch:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.off-note { color: var(--muted); }
+.watch-btns { margin-top: 10px; display: inline-flex; gap: 12px; align-items: center; }
+/* "Manual": copy the prompt to paste yourself */
+.manual-link { border: 0; background: none; padding: 6px 4px; color: var(--green-dark); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.manual-link:hover { color: var(--green); }

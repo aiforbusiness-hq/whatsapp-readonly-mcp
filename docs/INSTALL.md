@@ -112,7 +112,7 @@ The AI reads the chats and saves replies as drafts without asking first. Drafts 
 
 **After a draft is saved:**
 
-1. Click the **Open in WhatsApp** link under the draft in your AI's reply. Or use **Open & fill in** on the dashboard's Overview or in the popup's **AI drafts** tab. Opening a chat marks it as read, so the other person sees blue ticks.
+1. Click the **Open in WhatsApp** link under the draft in your AI's reply. Or use **Draft** on the dashboard's Overview or in the popup's **AI drafts** tab. Opening a chat marks it as read, so the other person sees blue ticks.
 2. The chat opens with the draft filled into the message box, and a yellow **AI draft** bar sits on top of the box.
 3. Check it, edit it, then **press send yourself**.
 4. Don't want it? Click the bar's **View** → **Dismiss**.
@@ -124,9 +124,10 @@ Drafts stay only on your computer, for 90 days.
 
 WhatsApp Web's left bar (Chats, Status and so on) gets a **yellow "AI+" icon** below Meta AI. Click it to open the dashboard:
 
-- **Overview:** **new AI drafts** at the top (yellow background, "New" tag, **Open & fill in** goes straight to the chat); then who is waiting for your reply, unread chats, the "your data stays on your computer" diagram, messages per day, and when people usually message you.
+- **Overview:** **new AI drafts** at the top (yellow background, "New" tag, **Draft** goes straight to the chat); then who is waiting for your reply, unread chats, the "your data stays on your computer" diagram, messages per day, and when people usually message you.
 - **AI activity:** what Claude or ChatGPT read, and when.
-- **Drafts vs actual:** each AI draft next to what you actually sent afterwards.
+- **AI replies:** start Claude drafting for everyone waiting or turn on Live watch; **drafts to check** (each with **Draft**); and, folded at the bottom, **How the AI drafts did**: each AI draft next to what you actually sent afterwards.
+- **Media & files:** photos and files the AI downloaded, with safety checks. Archives (ZIP / RAR) wait here until you confirm twice.
 - **Export:** a chat timeline and CSV / JSON of drafts and activity, saved to your Downloads folder.
 - **My data:** what is stored, with buttons to clear it.
 

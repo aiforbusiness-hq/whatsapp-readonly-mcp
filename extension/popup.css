@@ -184,3 +184,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .status.err .open-wa { display: flex; margin-top: 10px; }
 .btn.remove { color: var(--bad); }
 .btn.remove[data-armed] { background: var(--bad-soft); }
+
+/* Icon-only draft buttons (label in tooltip / aria-label) */
+.btn.icon { padding: 0; width: 32px; justify-content: center; }
+.btn.icon svg { width: 16px; height: 16px; }
+.btn.icon[data-armed] { width: auto; padding: 0 10px 0 8px; gap: 4px; }

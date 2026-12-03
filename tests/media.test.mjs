@@ -160,8 +160,14 @@ test("end to end over MCP: get_media reaches the extension and comes back as an 
 
 test("download is reachable only from a paired MCP request, and only talks to WhatsApp's media server", () => {
   const bg = read("extension/background.js");
-  assert.equal(bg.split("downloadMedia(").length - 1, 1);
-  const req = bg.slice(bg.indexOf('case "request": {'), bg.indexOf("// 用户在仪表板 / 弹窗按了「不用回」"));
+  const req = bg.slice(bg.indexOf('case "request": {'), bg.indexOf("break;", bg.indexOf('case "request": {')));
+  // Two calls only: the paired MCP request, and the user's confirm for an archive the AI already asked for (status needs_ok)
+  assert.equal(bg.split("downloadMedia(").length - 1, 2);
+  const conf = bg.slice(bg.indexOf('msg?.type === "dash_confirm_media"'), bg.indexOf('msg?.type === "dash_show_file"'));
+  assert.ok(conf.includes("fromDash(sender)") && conf.indexOf('x.status === "needs_ok"') > 0 && conf.indexOf('x.status === "needs_ok"') < conf.indexOf("downloadMedia("));
+  assert.ok(conf.includes("{ userOk: true }"));
+  assert.ok(!/userOk|user_ok/.test(req)); // the AI cannot skip the user's OK
+  assert.ok(!/chrome\.downloads\.open/.test(read("extension/media.js").replace(/\/\/.*$/gm, ""))); // saved, never opened
   assert.ok(req.includes('msg.op === "download_media"') && req.indexOf("NOT_PAIRED") < req.indexOf("downloadMedia("));
   assert.ok(!/READ_OPS = new Set\([^)]*download_media/.test(bg));
   for (const f of ["popup.js", "dashboard.js", "content.js", "sidebar.js", "indexer.js", "reader.js", "actions.js"]) assert.ok(!/mediaInPage|downloadMedia\(|chrome\.downloads/.test(read("extension/" + f)), f);

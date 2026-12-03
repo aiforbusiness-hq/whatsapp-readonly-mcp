@@ -13,7 +13,13 @@ const ATTACH_MAX = 500000;
 const jobs = new Map();         // message_id -> { promise, result, at }
 let active = 0;
 
-export async function downloadMedia(params) {
+// Archives (ZIP / RAR / 7z ...) cannot be checked inside. When the AI asks for one, it is not saved: it waits on the
+// dashboard's "Media & files" page until the user confirms twice there (dashboard -> background "dash_confirm_media").
+// Only the MCP path calls downloadMedia(params); only that confirm calls it with { userOk: true }, for a file the AI already asked for.
+const ARCHIVES = new Set(["zip", "rar", "7z", "gz", "tar"]);
+const ARCHIVE_EXT = { zip: ["zip", /\.zip$/i], rar: ["rar", /\.rar$/i], "7z": ["7z", /\.7z$/i], gz: ["gz", /\.(gz|tgz)$/i], tar: ["tar", /\.tar$/i] };
+const isArchiveHold = (c) => c?.block?.code === "TYPE_NOT_ALLOWED" && ARCHIVES.has(c.real);
+export async function downloadMedia(params, opts = {}) {
   const id = String(params?.message_id || "").trim();
   if (!id) return { ok: false, code: "BAD_PARAM", reason: "Give the message id from get_messages or search_messages" };
   for (const [k, j] of jobs) if (j.result && Date.now() - j.at > KEEP_MS) jobs.delete(k);
@@ -23,7 +29,7 @@ export async function downloadMedia(params) {
     if (active >= MAX_ACTIVE) return { ok: false, code: "BUSY", reason: "3 downloads are already running. Wait a moment and try again." };
     job = { result: null, at: 0 };
     active++;
-    job.promise = run(id).catch((e) => ({ ok: false, code: "DOWNLOAD_FAILED", reason: "Download failed: " + String(e?.message || e) }))
+    job.promise = run(id, opts.userOk === true).catch((e) => ({ ok: false, code: "DOWNLOAD_FAILED", reason: "Download failed: " + String(e?.message || e) }))
       .then(async (r) => { job.result = r; job.at = Date.now(); active--; if (!r.ok) jobs.delete(id); if (!active) await closeOffscreen(); return r; });
     jobs.set(id, job);
   }
@@ -38,7 +44,7 @@ async function stillThere(r) {
   return !!d && d.state === "complete" && d.exists !== false;
 }
 
-async function run(id) {
+async function run(id, userOk = false) {
   const r = await runInWa(mediaInPage, ["fetch", { message_id: id }], 330000);
   if (!r?.ok) return r;
   const { tabId, token } = r;
@@ -49,6 +55,10 @@ async function run(id) {
   const refuse = async (b, real) => {
     await logMedia({ ...info, status: "blocked", real: real || null, block: b, warnings: [] });
     return { ok: false, code: b.code, reason: b.en + " If the user trusts the sender, they can download it in WhatsApp themselves. Do not try to get around this." };
+  };
+  const hold = async (real) => {
+    await logMedia({ ...info, status: "needs_ok", real, block: null, warnings: [] });
+    return { ok: false, code: "NEEDS_USER_OK", reason: "This is an archive (" + typeLabel(real, true) + "). What is inside cannot be checked, so it is saved only after the user confirms twice on the extension's \"Media & files\" page. Tell the user it is waiting there for their OK, and only if they know the sender and expected this file. Do not try to get around this." };
   };
   if (isProgramName(name)) { page("end", {}).catch(() => {}); return refuse(scanner().early(name)); }
   if (!(r.size > 0)) { page("end", {}).catch(() => {}); return refuse(blockMsg("NOT_CHECKABLE")); }
@@ -66,12 +76,21 @@ async function run(id) {
       const u8 = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
       sc.push(u8);
       if (!from) { const b = sc.early(name); if (b) return refuse(b, sc.finish(name, r.mime).real); } // really a program: no need to receive the rest
+      if (!from && !userOk) { const c = sc.finish(name, r.mime); if (isArchiveHold(c)) return hold(c.real); } // archive: ask the user first, before receiving the rest
       const a = await box_({ type: "add", box, data });
       if (!a?.ok) throw new Error("could not hold the file");
       if (keep) keep.push(u8);
       if (deepParts) { if (sc.real() === "pdf" || sc.real() === "zip") deepParts.push(u8); else deepParts = null; }
     }
     const check = sc.finish(name, r.mime);
+    if (isArchiveHold(check)) {
+      if (!userOk) return hold(check.real);
+      // The user confirmed: save it, never open it; warn about what may be inside
+      check.block = null;
+      check.warnings.push({ code: "ARCHIVE", zh: "压缩档里面的文件没有检查过。不要打开里面的程序（.exe、.app、.bat、.js、.vbs 等）。", en: "The files inside this archive were not checked. Do not open any program inside (.exe, .app, .bat, .js, .vbs and so on)." });
+      const [ext, extRe] = ARCHIVE_EXT[check.real];
+      if (!extRe.test(check.saveName || "")) check.saveName = (check.saveName || "file") + "." + ext;
+    }
     if (check.block) return refuse(check.block, check.real);
     if (check.deep) {
       // PDF: unpack every compressed stream to look for code; Office: unpack each part to look for macros / embedded objects. Not saved if the check cannot finish
@@ -124,7 +143,7 @@ function logMedia(e) {
   return (logQ = logQ.then(async () => {
     const r = await chrome.storage.local.get(LOG);
     const cut = Date.now() - LOG_DAYS * 86400000;
-    const list = (Array.isArray(r[LOG]) ? r[LOG] : []).filter((x) => Date.parse(x.time) >= cut && !(x.message_id === e.message_id && x.status === e.status));
+    const list = (Array.isArray(r[LOG]) ? r[LOG] : []).filter((x) => Date.parse(x.time) >= cut && !(x.message_id === e.message_id && (x.status === e.status || x.status === "needs_ok")));
     list.unshift({ time: new Date().toISOString(), message_id: e.message_id, chat: e.chat?.name ? String(e.chat.name).slice(0, 80) : null, chat_id: e.chat?.id || null,
       file_name: e.file_name, mime: e.mime, size_bytes: e.size_bytes, real: e.real, status: e.status, block: e.block || null, warnings: e.warnings || [],
       sha256: e.sha256 || null, thumb: e.thumb || null, thumb_note: e.thumb_note || null, download_id: e.download_id ?? null, path: e.path || null });

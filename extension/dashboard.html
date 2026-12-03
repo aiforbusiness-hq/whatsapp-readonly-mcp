@@ -29,7 +29,7 @@
       </button>
       <button class="item" data-view="replies">
         <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg></span>
-        <span class="tx"><span class="t">AI 回复</span><span class="d" id="subReplies">让 AI 起草</span></span>
+        <span class="tx"><span class="t">AI 回复</span><span class="d" id="subReplies">起草 · 检查 · 表现</span></span>
       <span class="mbadge" id="mb-replies" hidden></span>
       </button>
       <button class="item" data-view="activity">
@@ -39,13 +39,8 @@
       </button>
       <button class="item" data-view="files">
         <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></span>
-        <span class="tx"><span class="t">AI 下载的文件</span><span class="d" id="subFiles">预览 · 安全检查</span></span>
+        <span class="tx"><span class="t">媒体与文件</span><span class="d" id="subFiles">预览 · 安全检查</span></span>
       <span class="mbadge" id="mb-files" hidden></span>
-      </button>
-      <button class="item" data-view="drafts">
-        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>
-        <span class="tx"><span class="t">草稿 vs 实际</span><span class="d" id="subDrafts">AI 草稿用了多少</span></span>
-      <span class="mbadge" id="mb-drafts" hidden></span>
       </button>
       <button class="item" data-view="export">
         <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span>
@@ -208,30 +203,65 @@
       <!-- AI replies: who is waiting (grouped by the project the AI gave each chat), one-click start in Claude, live watch -->
       <section class="view" id="v-replies" hidden>
         <div class="card">
-          <h3 class="card-title">让 AI 起草回复</h3>
-          <p class="hint">按一下，Claude 开一个新对话、写好指令；你选好模型，按 Enter。AI 只存草稿，不会发送。</p>
+          <div class="card-head">
+            <h3 class="card-title">让 AI 起草回复</h3>
+            <button type="button" class="switch" role="switch" aria-checked="true" data-sw="drafting" aria-label="让 AI 起草回复"><span class="knob"></span></button>
+          </div>
+          <p class="hint" id="draftOnHint">按一下，Claude 开一个新对话、写好指令；你选好模型，按 Enter。AI 只存草稿，不会发送。</p>
+          <p class="hint off-note" id="draftOffHint" hidden>已关：AI 不会帮在等的人起草，即时看着和排班也停。你在对话里叫 AI 写某一条草稿，还是可以。</p>
           <ul class="proj-list" id="projJobs"></ul>
           <p class="para muted-note" id="repliesMsg" role="status"></p>
+        </div>
+        <div class="card" id="checkCard">
+          <div class="card-head">
+            <h3 class="card-title" id="checkTitle">要你检查的草稿</h3>
+          </div>
+          <p class="hint">AI 写好、还没发出的草稿。按「草稿」打开对话，草稿填在输入框；你看过再自己按发送。</p>
+          <ul class="drafts new-list" id="checkList"></ul>
+          <p class="hint" id="checkEmpty" hidden>现在没有要检查的草稿。</p>
         </div>
         <div class="card">
           <div class="set-row">
             <div class="exp-tx">
-              <h3>即时看着（Live watch）</h3>
-              <p>AI 看着你所有的 WhatsApp 对话（不用先点开），谁传信息就帮谁起草。Claude 那个视窗要一直开着；跟它说「停」就停。</p>
+              <h3>即时看着和排班（Live watch）</h3>
+              <p>AI 看着你所有的 WhatsApp 对话（不用先点开），谁传信息就帮谁起草。排好的看班也算在这里。关掉，正在看的 AI 会马上停。</p>
+              <span class="proj-btns watch-btns" id="watchBtns"></span>
             </div>
-            <span class="proj-btns" id="watchBtns"></span>
+            <button type="button" class="switch" role="switch" aria-checked="true" data-sw="watch" aria-label="即时看着和排班"><span class="knob"></span></button>
           </div>
           <div class="set-row set-sep">
             <div class="exp-tx">
               <h3>有人在等时通知我</h3>
               <p>有新的人在等你回，Chrome 跳出通知；点一下打开这里。通知只在你的电脑上。</p>
             </div>
-            <div class="seg" id="notifySeg" role="group" aria-label="通知">
-              <button type="button" data-notify="on" aria-pressed="false">开</button>
-              <button type="button" data-notify="off" aria-pressed="false">关</button>
-            </div>
+            <button type="button" class="switch" role="switch" aria-checked="true" data-sw="notify" aria-label="有人在等时通知我"><span class="knob"></span></button>
           </div>
         </div>
+        <details class="card fold" id="howFold">
+          <summary><span class="fold-title">AI 草稿表现</span><span class="fold-sub" id="howSub">草稿 vs 你实际发出的</span></summary>
+          <div class="fold-body">
+          <div class="fold-part">
+          <div class="split-head">
+            <div>
+              <div class="big" id="useRate">–</div>
+              <div class="big-label">AI 草稿你用了（照用或改过再发）</div>
+            </div>
+            <dl class="mini" id="draftMini"></dl>
+          </div>
+          <div class="stack" id="stack" role="img"></div>
+          <ul class="stack-legend" id="stackLegend"></ul>
+        </div>
+        <div class="fold-part">
+          <div class="card-head">
+            <h3 class="card-title">每一条草稿</h3>
+            <div class="chips" role="group" aria-label="按结果筛选" id="draftFilter"></div>
+          </div>
+          <p class="hint">点一条看草稿和你实际发出的信息。</p>
+          <ul class="drafts" id="draftList"></ul>
+          <button class="text-btn" id="moreDrafts" hidden>显示更多</button>
+        </div>
+          </div>
+        </details>
       </section>
 
       <!-- AI activity log -->
@@ -288,29 +318,6 @@
         </details>
       </section>
 
-      <!-- Drafts vs actual -->
-      <section class="view" id="v-drafts" hidden>
-        <div class="card">
-          <div class="split-head">
-            <div>
-              <div class="big" id="useRate">–</div>
-              <div class="big-label">AI 草稿你用了（照用或改过再发）</div>
-            </div>
-            <dl class="mini" id="draftMini"></dl>
-          </div>
-          <div class="stack" id="stack" role="img"></div>
-          <ul class="stack-legend" id="stackLegend"></ul>
-        </div>
-        <div class="card">
-          <div class="card-head">
-            <h3 class="card-title">每一条草稿</h3>
-            <div class="chips" role="group" aria-label="按结果筛选" id="draftFilter"></div>
-          </div>
-          <p class="hint">点一条看草稿和你实际发出的信息。</p>
-          <ul class="drafts" id="draftList"></ul>
-          <button class="text-btn" id="moreDrafts" hidden>显示更多</button>
-        </div>
-      </section>
 
       <!-- Export -->
       <section class="view" id="v-export" hidden>

@@ -23,8 +23,17 @@ const state = { tab: "waiting", waiting: [], drafts: [], chats: [], loaded: fals
 const ICON = {
   open: '<path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  draft: '<path d="M20 13v4a2 2 0 0 1-2 2H9l-5 3V7a2 2 0 0 1 2-2h5"/><path d="M17.5 3.5l3 3L13 14h-3v-3z"/>',
   trash: '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/>'
 };
+// Short chat name for the button tooltip
+function draftTarget(name) {
+  const n = String(name || "").replace(/\s+/g, " ").trim();
+  if (!n) return tr("对话", "WhatsApp");
+  // Whole name if short ("Kak Ros", "Aisha Rahman"); otherwise the first word ("Edwin")
+  const short = n.length <= 16 || /^[+\d]/.test(n) ? n : n.split(" ")[0];
+  return short.length > 16 ? short.slice(0, 15) + "…" : short;
+}
 function svg(name) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor");
@@ -59,10 +68,13 @@ const send = (msg, ms = 15000) => Promise.race([
   new Promise((resolve) => setTimeout(() => resolve({ ok: false, code: "TIMEOUT", reason: tr("插件太久没回应，请按右上角重新读取", "The extension took too long. Press refresh at the top right") }), ms))
 ]);
 
-function button(label, icon, cls, onClick) {
-  const b = el("button", "btn" + (cls ? " " + cls : ""));
+// iconOnly: the label goes in the tooltip and aria-label instead of on the button
+// word: a short word shown next to the icon (the full label stays in the tooltip)
+function button(label, icon, cls, onClick, iconOnly, word) {
+  const b = el("button", "btn" + (cls ? " " + cls : "") + (iconOnly && !word ? " icon" : ""));
   if (icon) b.append(svg(icon));
-  b.append(document.createTextNode(label));
+  if (iconOnly) { b.title = label; b.setAttribute("aria-label", label); if (word) b.append(document.createTextNode(word)); }
+  else b.append(document.createTextNode(label));
   b.addEventListener("click", (e) => { if (e.isTrusted) onClick(e, b); });
   return b;
 }
@@ -182,23 +194,24 @@ function renderDrafts(kw) {
     const fb = el("span", "feedback");
     const act = el("div", "actions");
     act.append(
-      button(tr("打开并填入", "Open & fill in"), "open", "primary", () => openDraft(d.id, fb)),
-      button(tr("复制", "Copy"), "copy", "", async () => {
+      button(tr(`打开 ${draftTarget(d.chat_name)} 的对话，草稿填进输入框（不会发送）`, `Open ${draftTarget(d.chat_name)}'s chat with the draft in the message box (nothing is sent)`), "draft", "primary", () => openDraft(d.id, fb), true, tr("草稿", "Draft")),
+      button(tr("复制草稿", "Copy draft"), "copy", "", async () => {
         try { await navigator.clipboard.writeText(d.text); fb.textContent = tr("已复制", "Copied"); send({ type: "card_mark", id: d.id, status: "copied" }); }
         catch (_) { fb.textContent = tr("复制失败", "Copy failed"); }
-      }),
+      }, true),
       // Delete: needs two clicks (first click shows "Delete?", click again within 4 seconds)
-      button(tr("删除", "Remove"), "trash", "remove", async (e, b) => {
+      button(tr("删除这条草稿", "Remove this draft"), "trash", "remove", async (e, b) => {
         if (!b.dataset.armed) {
-          b.dataset.armed = "1"; b.lastChild.textContent = tr("确定删除？", "Remove? Click again");
-          setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.lastChild.textContent = tr("删除", "Remove"); } }, 4000);
+          const sure = el("span", "sure", tr("确定？", "Sure?"));
+          b.dataset.armed = "1"; b.append(sure); b.setAttribute("aria-label", tr("再按一次删除", "Press again to remove"));
+          setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; sure.remove(); b.setAttribute("aria-label", b.title); } }, 4000);
           return;
         }
         const r = await send({ type: "remove_draft", id: d.id });
         if (!r?.ok) { fb.textContent = r?.reason || tr("删不掉", "Couldn't remove"); return; }
         state.drafts = state.drafts.filter((x) => x.id !== d.id);
         render();
-      }),
+      }, true),
       fb
     );
     li.append(act);
